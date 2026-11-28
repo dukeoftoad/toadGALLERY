@@ -5,13 +5,11 @@ import "package:ente_ui/pages/log_file_viewer.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:logging/logging.dart";
-import "package:toadgallery/core/constants.dart";
 import "package:toadgallery/core/error-reporting/super_logging.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/ui/common/web_page.dart";
 import "package:toadgallery/ui/notification/toast.dart";
 import "package:toadgallery/ui/settings/support/report_issue_page.dart";
-import "package:toadgallery/utils/email_util.dart";
 import "package:url_launcher/url_launcher_string.dart";
 
 class HelpSupportPage extends StatelessWidget {
@@ -21,10 +19,6 @@ class HelpSupportPage extends StatelessWidget {
       "https://github.com/dukeoftoad/toadGALLERY/discussions";
   static const _searchAndDiscoveryFaqUrl =
       "$_photosFaqBaseUrl/search-and-discovery";
-  static const _backupAndSyncFaqUrl = "$_photosFaqBaseUrl/backup-and-sync";
-  static const _sharingAndCollaborationFaqUrl =
-      "$_photosFaqBaseUrl/sharing-and-collaboration";
-  static const _storageAndPlansFaqUrl = "$_photosFaqBaseUrl/storage-and-plans";
   static const _troubleshootingFaqUrl = "$_photosFaqBaseUrl/troubleshooting";
 
   const HelpSupportPage({super.key});

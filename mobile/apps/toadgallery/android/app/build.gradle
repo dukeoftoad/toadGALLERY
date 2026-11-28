@@ -77,6 +77,9 @@ android {
         versionName = flutter.versionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
+        // English-only release: strip non-English resources bundled in from
+        // AndroidX / Play services AARs.
+        resourceConfigurations += ["en"]
         consumerProguardFiles 'proguard-rules.pro'
         ndk {
             abiFilters.clear()
@@ -141,7 +144,10 @@ android {
     packagingOptions {
         jniLibs {
             pickFirsts += ['**/libc++_shared.so']
-            useLegacyPackaging = false
+            // Compress native libraries inside the APK instead of shipping
+            // them uncompressed/page-aligned: much smaller download size.
+            // (minSdk 26 loads them fine after install-time extraction.)
+            useLegacyPackaging = true
         }
     }
 

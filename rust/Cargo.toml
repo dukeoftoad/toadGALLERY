@@ -187,3 +187,9 @@ opt-level = 3
 
 [profile.dev.package.ente-vecdb]
 opt-level = 3
+
+# Keep shipped binaries small: strip debug symbols and thin-LTO the release
+# build (Android APK size budget is ~150-200 MB).
+[profile.release]
+strip = true
+lto = "thin"

@@ -5,7 +5,6 @@ import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:toadgallery/ente_theme_data.dart";
 import "package:toadgallery/ui/payment/subscription_common_widgets.dart";
-import "package:toadgallery/ui/payment/subscription_locker_sheet.dart";
 import "package:toadgallery/ui/payment/subscription_page_scaffold.dart";
 import "package:toadgallery/ui/payment/subscription_plan_widget.dart";
 
@@ -63,21 +62,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected, isTrue);
     expect(selections, 1);
-    expect(find.byType(SubscriptionLockerSheet), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
 
     await tester.tap(find.text("Free"));
     await tester.pumpAndSettle();
     expect(selections, 2);
-    expect(find.byType(SubscriptionLockerSheet), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
 
     await _tapAllowanceText(tester, "Locker");
     await tester.pumpAndSettle();
-    expect(find.byType(SubscriptionLockerSheet), findsOneWidget);
+    // The Locker upsell sheet was removed: the allowance line has no action,
+    // must not open any sheet and must not disturb the selection.
+    expect(find.byType(BottomSheet), findsNothing);
     expect(selections, 2);
-
-    await tester.tap(find.byTooltip("Close"));
-    await tester.pumpAndSettle();
-    expect(find.byType(SubscriptionLockerSheet), findsNothing);
 
     tester.platformDispatcher.textScaleFactorTestValue = 3;
     await tester.pumpAndSettle();

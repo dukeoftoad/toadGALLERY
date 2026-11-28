@@ -41,9 +41,6 @@ import 'package:toadgallery/ui/components/buttons/button_widget.dart';
 import 'package:toadgallery/ui/components/models/button_type.dart';
 import "package:toadgallery/ui/map/map_screen.dart";
 import 'package:toadgallery/ui/notification/toast.dart';
-import 'package:toadgallery/ui/sharing/album_participants_page.dart';
-import "package:toadgallery/ui/sharing/manage_links_widget.dart";
-import 'package:toadgallery/ui/sharing/share_collection_page.dart';
 import 'package:toadgallery/ui/tools/free_space_page.dart';
 import "package:toadgallery/ui/viewer/album_slideshow/album_slideshow.dart";
 import "package:toadgallery/ui/viewer/file/detail_page.dart";
@@ -1458,21 +1455,7 @@ class _GalleryAppBarWidgetState extends State<GalleryAppBarWidget> {
               !isQuickLink)) {
         throw Exception("Cannot share collection of type $galleryType");
       }
-      final int? userID = Configuration.instance.getUserID();
-      final bool isOwner = userID == collection.owner.id;
-      if (isOwner) {
-        final bool shouldOpenManageLink = isQuickLink && collection.hasLink;
-        unawaited(
-          routeToPage(
-            context,
-            shouldOpenManageLink
-                ? ManageSharedLinkWidget(collection: collection)
-                : ShareCollectionPage(collection),
-          ),
-        );
-      } else {
-        unawaited(routeToPage(context, AlbumParticipantsPage(collection)));
-      }
+      // Cloud sharing disabled in local-only mode.
     } catch (e, s) {
       _logger.severe("Failed to open share collection dialog", e, s);
       await showGenericErrorDialog(context: context, error: e);

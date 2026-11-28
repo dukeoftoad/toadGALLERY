@@ -16,7 +16,6 @@ import 'package:toadgallery/models/file/file.dart';
 import "package:toadgallery/models/ignored_file.dart";
 import "package:toadgallery/services/collections_service.dart";
 import "package:toadgallery/services/ignored_files_service.dart";
-import "package:toadgallery/services/sync/remote_sync_service.dart";
 import "package:toadgallery/services/sync/sync_service.dart";
 import "package:toadgallery/ui/notification/toast.dart";
 
@@ -166,10 +165,6 @@ class _UpdateIconWidgetState extends State<UploadIconWidget> {
                     ], "pendingFilesAdd"),
                   );
                 }
-                await RemoteSyncService.instance.whiteListVideoForUpload(
-                  widget.file,
-                );
-                RemoteSyncService.instance.sync().ignore();
                 if (mounted) {
                   setState(() {
                     isBeingUploaded = true;

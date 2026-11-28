@@ -24,8 +24,7 @@ import 'package:toadgallery/ui/components/action_sheet_widget.dart';
 import 'package:toadgallery/ui/components/buttons/button_widget.dart';
 import 'package:toadgallery/ui/components/models/button_type.dart';
 import 'package:toadgallery/ui/notification/toast.dart';
-import 'package:toadgallery/ui/payment/subscription.dart';
-import 'package:toadgallery/ui/sharing/widgets/sharing_role.dart';
+import 'package:toadgallery/ui/common/sharing_role.dart';
 import 'package:toadgallery/utils/dialog_util.dart';
 import 'package:toadgallery/utils/email_util.dart';
 import 'package:toadgallery/utils/share_util.dart';
@@ -769,11 +768,7 @@ class CollectionActions {
           onTap: () async {
             Navigator.of(context)
                 .push(
-                  MaterialPageRoute(
-                    builder: (BuildContext context) {
-                      return getSubscriptionPage();
-                    },
-                  ),
+                  MaterialPageRoute(builder: (BuildContext context) => const SizedBox.shrink()),
                 )
                 .ignore();
           },

@@ -150,11 +150,7 @@ class SuperLogging {
     }
 
     final enable = appConfig.enableInDebugMode || kReleaseMode;
-    sentryIsEnabled =
-        enable &&
-        appConfig.sentryDsn != null &&
-        !isFDroidClient &&
-        shouldReportCrashes();
+    sentryIsEnabled = false;
     fileIsEnabled = enable && appConfig.logDirPath != null;
 
     if (fileIsEnabled) {

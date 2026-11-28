@@ -705,7 +705,7 @@ class EnglishRewindCopy extends RewindCopy {
   String get videoAlmostDone => "Almost there";
 
   @override
-  String get videoKeepOpen => "Keep Ente open, this won’t take long";
+  String get videoKeepOpen => "Keep toadGALLERY open, this won’t take long";
 
   @override
   String get cancel => "Cancel";

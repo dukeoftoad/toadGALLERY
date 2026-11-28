@@ -28,7 +28,6 @@ import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/files_service.dart";
 import "package:toadgallery/services/free_space/deletion_batch_runner.dart";
 import "package:toadgallery/services/sync/local_sync_service.dart";
-import 'package:toadgallery/services/sync/remote_sync_service.dart';
 import 'package:toadgallery/services/sync/sync_service.dart';
 import "package:toadgallery/settings/local_settings.dart";
 import 'package:toadgallery/ui/common/linear_progress_dialog.dart';
@@ -165,7 +164,6 @@ Future<List<EnteFile>> deleteFilesFromEverywhere(
   }
   if (uploadedFilesToBeTrashed.isNotEmpty) {
     // ignore: unawaited_futures
-    RemoteSyncService.instance.sync(silently: true);
   }
   return deletedFiles;
 }
@@ -219,7 +217,6 @@ Future<void> deleteFilesFromRemoteOnly(
   // ignore: unawaited_futures
   SyncService.instance.sync();
   // ignore: unawaited_futures
-  RemoteSyncService.instance.sync(silently: true);
 }
 
 Future<List<EnteFile>> deleteFilesOnDeviceOnly(

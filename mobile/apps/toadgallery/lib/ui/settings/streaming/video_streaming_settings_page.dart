@@ -12,7 +12,7 @@ import "package:toadgallery/services/video_preview_service.dart";
 import "package:toadgallery/ui/common/web_page.dart";
 
 const helpUrl =
-    "https://ente.com/help/photos/features/utilities/video-streaming#related-faqs";
+    "https://github.com/dukeoftoad/toadGALLERY";
 
 class VideoStreamingSettingsPage extends StatefulWidget {
   const VideoStreamingSettingsPage({super.key});

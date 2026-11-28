@@ -56,12 +56,10 @@ import 'package:toadgallery/services/memory_share_service.dart';
 import "package:toadgallery/services/notification_service.dart";
 import "package:toadgallery/services/photos_contacts_service.dart";
 import "package:toadgallery/services/process_activity.dart";
-import 'package:toadgallery/services/push_service.dart';
 import "package:toadgallery/services/rewind/rewind_2025_leftovers.dart";
 import 'package:toadgallery/services/search_service.dart';
 import 'package:toadgallery/services/social_notification_coordinator.dart';
 import 'package:toadgallery/services/sync/local_sync_service.dart';
-import 'package:toadgallery/services/sync/remote_sync_service.dart';
 import "package:toadgallery/services/sync/sync_service.dart";
 import "package:toadgallery/services/video_preview_service.dart";
 import "package:toadgallery/src/rust/api/log.dart" as photos_rust_log;
@@ -350,7 +348,6 @@ Future<void> _runMinimally(
     await FileUploader.instance.init(prefs, true);
     LocalFileUpdateService.instance.init(prefs);
     await LocalSyncService.instance.init(prefs);
-    RemoteSyncService.instance.init(prefs);
     await SyncService.instance.init(prefs);
     _isSyncInitialized = true;
 
@@ -553,9 +550,6 @@ Future<void> _init(
     await LocalSyncService.instance.init(preferences);
     _logger.info("LocalSyncService init done $tlog");
 
-    RemoteSyncService.instance.init(preferences);
-    _logger.info("RemoteFileMLService done $tlog");
-
     PersonService.init(entityService, MLDataDB.instance, preferences);
     _logger.info("SyncService init $tlog");
     await SyncService.instance.init(preferences);
@@ -579,8 +573,6 @@ Future<void> _init(
       await _scheduleFGHomeWidgetSync();
     }
 
-    PushService.instance.init(onBackgroundPush: _handleBackgroundPush).ignore();
-    _logger.info("PushService/HomeWidget done $tlog");
     unawaited(MLService.instance.init());
     try {
       await PersonService.instance.refreshPersonCache();
@@ -765,45 +757,6 @@ Future<void> _scheduleFGSync(String caller) async {
   Future.delayed(kFGSyncFrequency, () async {
     unawaited(_scheduleFGSync('fgSyncCron'));
   });
-}
-
-Future<void> _handleBackgroundPush(Object message) async {
-  final bool isRunningInFG = await isForegroundEngineActive();
-  final bool isInForeground = AppLifecycleService.instance.isForeground;
-  if (isRunningInFG) {
-    _logger.info(
-      "Background push received when app is alive and runningInFG: $isRunningInFG inForeground: $isInForeground",
-    );
-    if (PushService.shouldSync(message)) {
-      _logger.info("Foreground is active, skipping background sync from push");
-    }
-  } else if (!isProcessBg) {
-    // This engine already ran SuperLogging.main: re-entering runWithLogs here
-    // would attach a duplicate log listener and clobber the log prefix.
-    _logger.info("Background push received in backgrounded main engine");
-    if (PushService.shouldSync(message)) {
-      await _sync('firebaseBgSyncMainEngine');
-    }
-  } else {
-    runWithLogs(() async {
-      _logger.info("Background push received, no active foreground");
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(
-        kLastBGTaskHeartBeatTime,
-        DateTime.now().microsecondsSinceEpoch,
-      );
-
-      if (!_isSyncInitialized) {
-        await _init(true, via: 'firebasePush');
-      } else {
-        _logger.info("Skipping background init; sync already initialized");
-      }
-      if (PushService.shouldSync(message)) {
-        await _sync('firebaseBgSyncNoActiveProcess');
-      }
-    }, prefix: "[fbg]").ignore();
-  }
 }
 
 Future<void> _logFGHeartBeatInfo(SharedPreferences prefs) async {

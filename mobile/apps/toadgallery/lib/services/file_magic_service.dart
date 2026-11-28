@@ -18,7 +18,6 @@ import 'package:toadgallery/models/file/file.dart';
 import "package:toadgallery/models/metadata/common_keys.dart";
 import "package:toadgallery/models/metadata/file_magic.dart";
 import "package:toadgallery/service_locator.dart";
-import 'package:toadgallery/services/sync/remote_sync_service.dart';
 import "package:toadgallery/utils/file_key.dart";
 
 class _PreparedMagicMetadataUpdate<T> {
@@ -190,7 +189,6 @@ class FileMagicService {
       rethrow;
     } finally {
       if (committed || conflict) {
-        RemoteSyncService.instance.sync(silently: true).ignore();
       }
     }
   }

@@ -246,40 +246,40 @@ const EnteColorScheme darkScheme = EnteColorScheme(
   redLightDark,
 );
 
-const Color backgroundColorLight = Color.fromRGBO(246, 243, 232, 1);
-const Color backgroundColorDark = Color.fromRGBO(15, 25, 19, 1);
+const Color backgroundColorLight = Color.fromRGBO(249, 250, 245, 1);
+const Color backgroundColorDark = Color.fromRGBO(8, 20, 15, 1);
 
-const Color backgroundElevatedLight = Color.fromRGBO(253, 252, 246, 1);
-const Color backgroundElevated2Light = Color.fromRGBO(233, 237, 218, 1);
+const Color backgroundElevatedLight = Color.fromRGBO(240, 247, 235, 1);
+const Color backgroundElevated2Light = Color.fromRGBO(231, 237, 223, 1);
 
-const Color backgroundElevatedDark = Color.fromRGBO(24, 35, 27, 1);
-const Color backgroundElevated2Dark = Color.fromRGBO(34, 49, 41, 1);
+const Color backgroundElevatedDark = Color.fromRGBO(16, 27, 23, 1);
+const Color backgroundElevated2Dark = Color.fromRGBO(32, 54, 43, 1);
 
-const Color backdropBaseLight = Color.fromRGBO(253, 252, 246, 0.94);
-const Color backdropMutedLight = Color.fromRGBO(253, 252, 246, 0.80);
-const Color backdropFaintLight = Color.fromRGBO(253, 252, 246, 0.30);
+const Color backdropBaseLight = Color.fromRGBO(249, 250, 245, 0.94);
+const Color backdropMutedLight = Color.fromRGBO(249, 250, 245, 0.80);
+const Color backdropFaintLight = Color.fromRGBO(249, 250, 245, 0.30);
 
 const Color backdropBaseDark = Color.fromRGBO(0, 0, 0, 0.90);
 const Color backdropMutedDark = Color.fromRGBO(0, 0, 0, 0.65);
 const Color backdropFaintDark = Color.fromRGBO(0, 0, 0, 0.20);
 
-const Color textBaseLight = Color.fromRGBO(30, 41, 33, 1);
-const Color textMutedLight = Color.fromRGBO(30, 41, 33, 0.64);
-const Color textFaintLight = Color.fromRGBO(30, 41, 33, 0.52);
-const Color blurTextBaseLight = Color.fromRGBO(30, 41, 33, 0.70);
+const Color textBaseLight = Color.fromRGBO(32, 60, 49, 1);
+const Color textMutedLight = Color.fromRGBO(101, 113, 95, 1);
+const Color textFaintLight = Color.fromRGBO(115, 123, 113, 1);
+const Color blurTextBaseLight = Color.fromRGBO(32, 60, 49, 0.70);
 
 const Color textBaseDark = Color.fromRGBO(244, 241, 230, 1);
 const Color textMutedDark = Color.fromRGBO(244, 241, 230, 0.72);
 const Color textFaintDark = Color.fromRGBO(244, 241, 230, 0.55);
 const Color blurTextBaseDark = Color.fromRGBO(244, 241, 230, 0.95);
 
-const Color fillBaseLight = Color.fromRGBO(47, 75, 58, 1);
-const Color fillBasePressedLight = Color.fromRGBO(36, 60, 46, 0.94);
-const Color fillStrongLight = Color.fromRGBO(30, 41, 33, 0.24);
-const Color fillMutedLight = Color.fromRGBO(30, 41, 33, 0.10);
-const Color fillFaintLight = Color.fromRGBO(47, 75, 58, 0.06);
-const Color fillFaintPressedLight = Color.fromRGBO(47, 75, 58, 0.12);
-const Color fillBaseGreyLight = Color.fromRGBO(238, 235, 222, 1);
+const Color fillBaseLight = Color.fromRGBO(66, 107, 68, 1);
+const Color fillBasePressedLight = Color.fromRGBO(32, 60, 49, 0.94);
+const Color fillStrongLight = Color.fromRGBO(32, 60, 49, 0.24);
+const Color fillMutedLight = Color.fromRGBO(32, 60, 49, 0.10);
+const Color fillFaintLight = Color.fromRGBO(66, 107, 68, 0.06);
+const Color fillFaintPressedLight = Color.fromRGBO(66, 107, 68, 0.12);
+const Color fillBaseGreyLight = Color.fromRGBO(228, 232, 222, 1);
 
 const Color fillBaseDark = Color.fromRGBO(244, 241, 230, 1);
 const Color fillBasePressedDark = Color.fromRGBO(244, 241, 230, 0.9);
@@ -318,10 +318,10 @@ const Color strokeSolidFaintLight = Color.fromRGBO(221, 221, 221, 1);
 // Keep light for scanability.
 const Color qrBoxColor = Color.fromRGBO(245, 245, 247, 1);
 
-const Color _primary700 = Color.fromRGBO(34, 56, 40, 1);
-const Color _primary500 = Color.fromRGBO(47, 75, 58, 1);
-const Color _primary400 = Color.fromRGBO(61, 98, 76, 1);
-const Color _primary300 = Color.fromRGBO(84, 124, 99, 1);
+const Color _primary700 = Color.fromRGBO(32, 60, 49, 1);
+const Color _primary500 = Color.fromRGBO(66, 107, 68, 1);
+const Color _primary400 = Color.fromRGBO(84, 124, 99, 1);
+const Color _primary300 = Color.fromRGBO(183, 214, 154, 1);
 
 const Color _warning700 = Color.fromRGBO(180, 84, 56, 1);
 const Color _warning500 = Color.fromRGBO(197, 101, 70, 1);
@@ -334,16 +334,16 @@ const Color _caution500 = Color.fromRGBO(217, 164, 65, 1);
 const Color _golden700 = Color(0xFFFDB816);
 const Color _golden500 = Color(0xFFFFC336);
 
-const Color green = Color.fromRGBO(47, 75, 58, 1);
-const Color greenLightLight = Color.fromRGBO(223, 232, 210, 1);
-const Color greenLightDark = Color.fromRGBO(34, 49, 41, 1);
-const Color greenDark = Color.fromRGBO(36, 60, 46, 1);
+const Color green = Color.fromRGBO(66, 107, 68, 1);
+const Color greenLightLight = Color.fromRGBO(220, 233, 206, 1);
+const Color greenLightDark = Color.fromRGBO(32, 54, 43, 1);
+const Color greenDark = Color.fromRGBO(32, 60, 49, 1);
 const Color greenDarker = Color.fromRGBO(28, 48, 38, 1);
-const Color greenStrokeLight = Color.fromRGBO(169, 194, 149, 1);
-const Color greenStrokeDark = Color.fromRGBO(61, 90, 71, 1);
+const Color greenStrokeLight = Color.fromRGBO(183, 214, 154, 1);
+const Color greenStrokeDark = Color.fromRGBO(64, 83, 73, 1);
 
-const Color red = Color.fromRGBO(176, 80, 60, 1);
-const Color redLightLight = Color.fromRGBO(246, 227, 220, 1);
+const Color red = Color.fromRGBO(147, 76, 59, 1);
+const Color redLightLight = Color.fromRGBO(244, 230, 223, 1);
 const Color redLightDark = Color.fromRGBO(42, 29, 25, 1);
 const Color redDark = Color.fromRGBO(156, 69, 52, 1);
 const Color redDarker = Color.fromRGBO(138, 61, 45, 1);

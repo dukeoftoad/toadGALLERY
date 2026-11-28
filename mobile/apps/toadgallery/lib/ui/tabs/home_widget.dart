@@ -53,7 +53,6 @@ import "package:toadgallery/services/notification_service.dart";
 import "package:toadgallery/services/people_home_widget_service.dart";
 import "package:toadgallery/services/sync/diff_fetcher.dart";
 import "package:toadgallery/services/sync/local_sync_service.dart";
-import "package:toadgallery/services/sync/remote_sync_service.dart";
 import "package:toadgallery/services/update_service.dart";
 import "package:toadgallery/states/user_details_state.dart";
 import "package:toadgallery/theme/ente_theme.dart";
@@ -82,7 +81,6 @@ import "package:toadgallery/ui/tabs/albums_tab.dart";
 import "package:toadgallery/ui/viewer/actions/file_viewer.dart";
 import "package:toadgallery/ui/viewer/file/detail_page.dart";
 import "package:toadgallery/ui/viewer/gallery/collection_page.dart";
-import "package:toadgallery/ui/viewer/gallery/shared_public_collection_page.dart";
 import "package:toadgallery/ui/viewer/search_tab/search_tab.dart";
 import "package:toadgallery/utils/collection_util.dart";
 import "package:toadgallery/utils/dialog_util.dart";
@@ -316,27 +314,8 @@ class _HomeWidgetState extends State<HomeWidget> {
       });
     });
 
-    _initDeepLinkSubscriptionForPublicAlbums();
-
     _initMediaShareSubscription();
     _scheduleChangeLogCheck(delay: const Duration(seconds: 1));
-
-    if (Platform.isAndroid &&
-        !localSettings.hasConfiguredInAppLinkPermissions() &&
-        RemoteSyncService.instance.isFirstRemoteSyncDone() &&
-        endpointConfig.isProduction) {
-      PackageInfo.fromPlatform().then((packageInfo) {
-        final packageName = packageInfo.packageName;
-        if (packageName == 'io.ente.photos.independent' ||
-            packageName == 'io.ente.photos.fdroid') {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              requestPermissionToOpenLinksInApp(context, packageName);
-            }
-          });
-        }
-      });
-    }
 
     _homepageSwipeToSelectInProgressEventSubscription = Bus.instance
         .on<HomepageSwipeToSelectInProgressEvent>()
@@ -384,167 +363,7 @@ class _HomeWidgetState extends State<HomeWidget> {
   bool get _isGuestViewActive =>
       AppNavigationService.instance.isGuestViewActive;
 
-  Future<void> _handlePublicAlbumLink(Uri uri, String via) async {
-    if (!mounted) {
-      _logger.warning("Cannot handle public album link - widget not mounted");
-      return;
-    }
-    if (_isGuestViewActive) return;
-    try {
-      _logger.info("Handling public album link: via $via");
-      final int currentTime = DateTime.now().millisecondsSinceEpoch;
-      final bool isInitialStream = via.toLowerCase().contains('initial');
-      if (_linkedPublicAlbums.containsKey(uri)) {
-        final (lastInitialLink, lastTime) = _linkedPublicAlbums[uri]!;
-        // for initial stream, wait for 30 seconds to ignore duplicate links event
-        if (currentTime - lastTime < (lastInitialLink ? 30000 : 2000)) {
-          _logger.info(
-            "ignore was it has handled $lastInitialLink at epoch $lastTime",
-          );
-          return;
-        }
-      }
-      _linkedPublicAlbums[uri] = (isInitialStream, currentTime);
-
-      final Collection? collection = await CollectionsService.instance
-          .getCollectionFromPublicLink(context, uri);
-      if (!mounted || _isGuestViewActive) {
-        return;
-      }
-      if (collection == null) {
-        return;
-      }
-
-      final existingCollection = CollectionsService.instance.getCollectionByID(
-        collection.id,
-      );
-
-      if (collection.isOwner(Configuration.instance.getUserID() ?? -1) ||
-          (existingCollection != null && !existingCollection.isDeleted)) {
-        await routeToPage(
-          context,
-          CollectionPage(CollectionWithThumbnail(collection, null)),
-          useFadeTransition: true,
-        );
-        return;
-      }
-
-      final shouldShowJoinDialog =
-          uri.queryParameters['action'] == 'join' &&
-          Configuration.instance.isLoggedIn();
-
-      final dialog = createProgressDialog(context, "Loading...");
-      final publicUrl = collection.publicURLs[0];
-      if (!publicUrl.enableDownload) {
-        await showErrorDialog(
-          context,
-          context.strings.canNotOpenTitle,
-          context.strings.canNotOpenBody,
-        );
-        return;
-      }
-      if (publicUrl.passwordEnabled) {
-        await showTextInputDialog(
-          context,
-          title: context.strings.enterPassword,
-          submitButtonLabel: context.strings.ok,
-          alwaysShowSuccessState: false,
-          popnavAfterSubmission: false,
-          onSubmit: (String text) async {
-            if (text.trim() == "") {
-              return;
-            }
-            try {
-              final hashedPassword = await CryptoUtil.deriveKey(
-                utf8.encode(text),
-                CryptoUtil.base642bin(publicUrl.nonce!),
-                publicUrl.memLimit!,
-                publicUrl.opsLimit!,
-              );
-
-              if (!mounted) return;
-              unawaited(
-                CollectionsService.instance
-                    .verifyPublicCollectionPassword(
-                      context,
-                      CryptoUtil.bin2base64(hashedPassword),
-                      collection.id,
-                    )
-                    .then((result) async {
-                      if (result) {
-                        await dialog.show();
-
-                        if (!mounted) return;
-                        final List<EnteFile> sharedFiles = await _diffFetcher
-                            .getPublicFiles(
-                              context,
-                              collection.id,
-                              collection.pubMagicMetadata.asc ?? false,
-                            );
-                        await dialog.hide();
-                        if (!mounted || _isGuestViewActive) return;
-                        Navigator.of(context).pop();
-
-                        if (!mounted) return;
-                        await routeToPage(
-                          context,
-                          SharedPublicCollectionPage(
-                            CollectionWithThumbnail(collection, null),
-                            files: sharedFiles,
-                            shouldShowJoinDialog: shouldShowJoinDialog,
-                          ),
-                        );
-                      }
-                    }),
-              );
-            } catch (e, s) {
-              _logger.severe("Failed to decrypt password for album", e, s);
-              if (!mounted) return;
-              await showGenericErrorDialog(context: context, error: e);
-              return;
-            }
-          },
-        );
-      } else {
-        await dialog.show();
-
-        if (!mounted) return;
-        final List<EnteFile> sharedFiles = await _diffFetcher.getPublicFiles(
-          context,
-          collection.id,
-          collection.pubMagicMetadata.asc ?? false,
-        );
-        await dialog.hide();
-
-        if (!mounted || _isGuestViewActive) return;
-        await routeToPage(
-          context,
-          SharedPublicCollectionPage(
-            CollectionWithThumbnail(collection, null),
-            files: sharedFiles,
-            shouldShowJoinDialog: shouldShowJoinDialog,
-          ),
-        );
-        if (sharedFiles.length == 1) {
-          if (!mounted || _isGuestViewActive) return;
-          await routeToPage(
-            context,
-            DetailPage(
-              DetailPageConfiguration(
-                sharedFiles,
-                0,
-                "sharedPublicCollection",
-                galleryType: GalleryType.sharedPublicCollection,
-              ),
-            ),
-          );
-        }
-      }
-    } catch (e, s) {
-      _logger.severe("Failed to handle public album link", e, s);
-      return;
-    }
-  }
+  Future<void> _handlePublicAlbumLink(Uri link, String source) async {}
 
   Future<void> _autoLogoutAlert() async {
     final AlertDialog alert = AlertDialog(

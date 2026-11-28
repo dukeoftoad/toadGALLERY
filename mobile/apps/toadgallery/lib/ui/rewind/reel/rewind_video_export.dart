@@ -279,10 +279,10 @@ Future<bool> saveRewindVideo(
   return true;
 }
 
-String get _savedVideoName => "Ente Rewind ${RewindEdition.year}.mp4";
+String get _savedVideoName => "toadGALLERY Rewind ${RewindEdition.year}.mp4";
 
 final _savedVideoTitles = RegExp(
-  "^Ente Rewind ${RewindEdition.year}( \\(\\d+\\))?\\.mp4\$",
+  "^toadGALLERY Rewind ${RewindEdition.year}( \\(\\d+\\))?\\.mp4\$",
   caseSensitive: false,
 );
 

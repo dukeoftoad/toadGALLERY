@@ -19,14 +19,12 @@ import "package:toadgallery/module/upload/service/file_uploader.dart";
 import "package:toadgallery/services/collections_service.dart";
 import 'package:toadgallery/services/favorites_service.dart';
 import "package:toadgallery/services/ignored_files_service.dart";
-import "package:toadgallery/services/sync/remote_sync_service.dart";
 import 'package:toadgallery/ui/actions/collection/collection_sharing_actions.dart';
 import 'package:toadgallery/ui/common/progress_dialog.dart';
 import 'package:toadgallery/ui/components/action_sheet_widget.dart';
 import 'package:toadgallery/ui/components/buttons/button_widget.dart';
 import 'package:toadgallery/ui/components/models/button_type.dart';
 import 'package:toadgallery/ui/notification/toast.dart';
-import "package:toadgallery/ui/payment/subscription.dart";
 import "package:toadgallery/ui/settings/backup/free_space_options.dart";
 import 'package:toadgallery/utils/dialog_util.dart';
 import "package:toadgallery/utils/share_util.dart";
@@ -158,9 +156,6 @@ extension CollectionFileActions on CollectionActions {
             for (final file in filesPendingUpload) {
               file.collectionID = collection.id;
             }
-            await RemoteSyncService.instance.whiteListVideosForUpload(
-              filesPendingUpload,
-            );
             // filesPendingUpload might be getting ignored during auto-upload
             // because the user deleted these files from ente in the past.
             await IgnoredFilesService.instance.removeIgnoredMappings(
@@ -195,7 +190,6 @@ extension CollectionFileActions on CollectionActions {
         return false;
       } finally {
         // Earlier collections may have succeeded before a later one failed.
-        unawaited(RemoteSyncService.instance.sync(silently: true));
       }
     }
 
@@ -282,9 +276,6 @@ extension CollectionFileActions on CollectionActions {
           for (final file in filesPendingUpload) {
             file.collectionID = collectionID;
           }
-          await RemoteSyncService.instance.whiteListVideosForUpload(
-            filesPendingUpload,
-          );
           // filesPendingUpload might be getting ignored during auto-upload
           // because the user deleted these files from ente in the past.
           await IgnoredFilesService.instance.removeIgnoredMappings(
@@ -306,7 +297,6 @@ extension CollectionFileActions on CollectionActions {
           files,
         );
       }
-      unawaited(RemoteSyncService.instance.sync(silently: true));
       await dialog?.hide();
       return true;
     } catch (e, s) {
@@ -396,7 +386,7 @@ Future<void> showStorageFullSheet(BuildContext context) async {
   }
   switch (action) {
     case _StorageFullAction.upgrade:
-      await routeToPage(context, getSubscriptionPage());
+      break;
     case _StorageFullAction.freeUpSpace:
       await routeToPage(context, const FreeUpSpaceOptionsScreen());
     case null:

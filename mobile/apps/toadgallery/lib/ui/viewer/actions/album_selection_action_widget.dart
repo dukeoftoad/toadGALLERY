@@ -20,7 +20,6 @@ import "package:toadgallery/ui/components/bottom_action_bar/selection_action_she
 import "package:toadgallery/ui/components/buttons/button_widget.dart";
 import "package:toadgallery/ui/components/models/button_type.dart";
 import "package:toadgallery/ui/notification/toast.dart";
-import "package:toadgallery/ui/sharing/add_people_sheet.dart";
 import "package:toadgallery/ui/viewer/album_slideshow/album_slideshow.dart";
 import "package:toadgallery/utils/dialog_util.dart";
 import "package:toadgallery/utils/file_sort_util.dart";
@@ -258,7 +257,6 @@ class _AlbumSelectionActionWidgetState
   }
 
   Future<void> _shareCollection() async {
-    await showAddPeopleSheet(context, widget.selectedAlbums.albums.toList());
     widget.selectedAlbums.clearAll();
   }
 

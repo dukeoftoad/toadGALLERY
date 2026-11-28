@@ -24,13 +24,11 @@ import 'package:toadgallery/services/notification_service.dart';
 import 'package:toadgallery/services/sync/large_backup_session_tracker.dart';
 import 'package:toadgallery/services/sync/local_sync_service.dart';
 import 'package:toadgallery/services/sync/offline_import_metadata_service.dart';
-import 'package:toadgallery/services/sync/remote_sync_service.dart';
 
 class SyncService {
   final _logger = Logger("SyncService");
   final largeBackupSessionTracker = LargeBackupSessionTracker();
   final _localSyncService = LocalSyncService.instance;
-  final _remoteSyncService = RemoteSyncService.instance;
   final _uploader = FileUploader.instance;
   bool _syncStopRequested = false;
   Completer<bool>? _existingSync;
@@ -238,47 +236,23 @@ class SyncService {
   Future<void> _doSync() async {
     _logger.info("[SYNC] Starting local sync");
     await _localSyncService.sync();
-    if (isLocalGalleryMode) {
-      await _localSyncService.syncAll();
-      if (Platform.isAndroid) {
-        final processing = OfflineImportMetadataService.instance
-            .processPendingFiles(
-              batchSize: isProcessBg
-                  ? 10
-                  : OfflineImportMetadataService.kDefaultBatchSize,
-            );
-        if (isProcessBg) {
-          await processing;
-        } else {
-          unawaited(processing);
-        }
+    await _localSyncService.syncAll();
+    if (Platform.isAndroid) {
+      final processing = OfflineImportMetadataService.instance
+          .processPendingFiles(
+            batchSize: isProcessBg
+                ? 10
+                : OfflineImportMetadataService.kDefaultBatchSize,
+          );
+      if (isProcessBg) {
+        await processing;
+      } else {
+        unawaited(processing);
       }
-      _logger.info(
-        "[SYNC] Local gallery mode${Platform.isAndroid ? '' : ' (non-Android, no metadata processing)'}, skipping remote sync",
-      );
-      return;
     }
-
-    final bool allowRemoteSync =
-        _localSyncService.hasCompletedFirstImportOrBypassed() &&
-        !isLocalGalleryMode;
-
-    if (allowRemoteSync) {
-      _logger.info("[SYNC] Starting remote sync");
-      await _remoteSyncService.sync();
-
-      final shouldSync = await _localSyncService.syncAll();
-      if (shouldSync) {
-        _logger.info("[SYNC] Starting second remote sync");
-        await _remoteSyncService.sync();
-      }
-
-      if (!isProcessBg) {
-        await smartAlbumsService.syncSmartAlbums();
-      }
-    } else {
-      _logger.info("[SYNC] First import not completed, skipping remote");
-    }
+    _logger.info(
+      "[SYNC] Local gallery mode${Platform.isAndroid ? '' : ' (non-Android, no metadata processing)'}, skipping remote sync",
+    );
   }
 
   void _showStorageLimitExceededNotification() async {

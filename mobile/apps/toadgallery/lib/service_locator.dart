@@ -25,7 +25,6 @@ import "package:toadgallery/gateways/trash/trash_gateway.dart";
 import "package:toadgallery/gateways/users/users_gateway.dart";
 import "package:toadgallery/module/download/gallery_download_queue_service.dart";
 import "package:toadgallery/module/download/manager.dart";
-import "package:toadgallery/services/account/billing_service.dart";
 import "package:toadgallery/services/auto_cast_service.dart";
 import "package:toadgallery/services/backup_preference_service.dart";
 import "package:toadgallery/services/collections_service.dart";
@@ -46,7 +45,6 @@ import "package:toadgallery/services/permission/service.dart";
 import "package:toadgallery/services/rewind/rewind_service.dart";
 import "package:toadgallery/services/rituals/rituals_service.dart";
 import "package:toadgallery/services/smart_albums_service.dart";
-import "package:toadgallery/services/storage_bonus_service.dart";
 import "package:toadgallery/services/sync/trash_sync_service.dart";
 import "package:toadgallery/services/text_embeddings_cache_service.dart";
 import "package:toadgallery/services/update_service.dart";
@@ -174,15 +172,6 @@ BackupPreferenceService get backupPreferenceService {
   return _backupPreferenceService!;
 }
 
-StorageBonusService? _storageBonusService;
-StorageBonusService get storageBonusService {
-  _storageBonusService ??= StorageBonusService(
-    ServiceLocator.instance.prefs,
-    ServiceLocator.instance.enteDio,
-  );
-  return _storageBonusService!;
-}
-
 UpdateService? _updateService;
 
 UpdateService get updateService {
@@ -257,12 +246,6 @@ TextEmbeddingsCacheService? _textEmbeddingsCacheService;
 TextEmbeddingsCacheService get textEmbeddingsCacheService {
   _textEmbeddingsCacheService ??= TextEmbeddingsCacheService.instance;
   return _textEmbeddingsCacheService!;
-}
-
-BillingService? _billingService;
-BillingService get billingService {
-  _billingService ??= BillingService();
-  return _billingService!;
 }
 
 ComputeController? _computeController;

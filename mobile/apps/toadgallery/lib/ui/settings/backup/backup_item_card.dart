@@ -153,7 +153,7 @@ class _BackupItemCardState extends State<BackupItemCard> {
                               await sendLogs(
                                 context,
                                 context.strings.contactSupport,
-                                "support@ente.com",
+                                "https://github.com/dukeoftoad/toadGALLERY/issues",
                                 postShare: () {},
                               );
                               if (context.mounted) {

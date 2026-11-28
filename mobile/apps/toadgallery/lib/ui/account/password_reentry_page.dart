@@ -176,7 +176,7 @@ class _PasswordReentryPageState extends State<PasswordReentryPage> {
       await sendLogs(
         context,
         context.strings.contactSupport,
-        "support@ente.com",
+        "https://github.com/dukeoftoad/toadGALLERY/issues",
         postShare: () {},
       );
     }

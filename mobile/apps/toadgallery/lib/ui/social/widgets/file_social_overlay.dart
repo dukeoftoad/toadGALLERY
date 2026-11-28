@@ -18,7 +18,7 @@ import "package:toadgallery/models/social/social_data_provider.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/collections_service.dart";
 import "package:toadgallery/ui/notification/toast.dart";
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 import "package:toadgallery/ui/social/comments_screen.dart";
 import "package:toadgallery/ui/social/like_collection_selector_sheet.dart";
 import "package:toadgallery/ui/social/likes_bottom_sheet.dart";

@@ -100,7 +100,7 @@ class _MLConsentSheetState extends State<_MLConsentSheet> {
               children: [
                 Center(
                   child: Image.asset(
-                    "assets/ducky_ml.png",
+                    "assets/toad_icon.png",
                     height: 150,
                     fit: BoxFit.contain,
                   ),
@@ -177,7 +177,7 @@ class MLConsentDescription extends StatelessWidget {
         builder: (BuildContext context) {
           return WebPage(
             context.strings.privacyPolicyTitle,
-            "https://ente.com/privacy",
+            "https://github.com/dukeoftoad/toadGALLERY#readme",
           );
         },
       ),

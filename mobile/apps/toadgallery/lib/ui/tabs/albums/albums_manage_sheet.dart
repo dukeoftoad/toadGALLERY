@@ -10,7 +10,6 @@ import "package:flutter/material.dart";
 import "package:toadgallery/core/configuration.dart";
 import "package:toadgallery/models/collection/collection.dart";
 import "package:toadgallery/services/collections_service.dart";
-import "package:toadgallery/ui/tabs/shared/all_links_page.dart";
 import "package:toadgallery/ui/viewer/gallery/archive_page.dart";
 import "package:toadgallery/ui/viewer/gallery/hidden_page.dart";
 import "package:toadgallery/ui/viewer/gallery/trash_page.dart";
@@ -27,30 +26,6 @@ Future<void> showAlbumsManageSheet(BuildContext context) {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _manageItem(
-              label: strings.links,
-              icon: HugeIcons.strokeRoundedLink02,
-              iconColor: colors.blue,
-              onTap: () async {
-                final data = await CollectionsService.instance
-                    .getSharedCollectionsAndMemoryLinks();
-                if (!context.mounted) return;
-                if (sheetContext.mounted) {
-                  Navigator.of(sheetContext).pop();
-                }
-                unawaited(
-                  routeToPage(
-                    context,
-                    AllLinksPage(
-                      quickLinks: data.collections.quickLinks,
-                      memoryShares: data.memoryLinks,
-                      titleHeroTag: "manage_links",
-                    ),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
             _manageItem(
               label: strings.uncategorized,
               icon: HugeIcons.strokeRoundedHelpCircle,

@@ -14,7 +14,6 @@ import "package:toadgallery/models/gallery_type.dart";
 import "package:toadgallery/models/ignored_upload_reason.dart";
 import "package:toadgallery/models/selected_files.dart";
 import "package:toadgallery/services/ignored_files_service.dart";
-import "package:toadgallery/services/sync/remote_sync_service.dart";
 import "package:toadgallery/theme/ente_theme.dart";
 import "package:toadgallery/ui/viewer/actions/file_selection_overlay_bar.dart";
 import "package:toadgallery/ui/viewer/gallery/device/ignored_uploads.dart";
@@ -156,7 +155,6 @@ class _SkippedDeviceFolderPageState extends State<SkippedDeviceFolderPage> {
     _selectedFiles.clearAll();
     setState(_refreshIgnoredState);
     await _syncSelectedBucket(popIfEmpty: true);
-    unawaited(RemoteSyncService.instance.sync(silently: true));
   }
 
   Future<void> _syncSelectedBucket({required bool popIfEmpty}) async {

@@ -135,9 +135,7 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
                   child: const SyncStatusWidget(),
                 )
               : ToadGalleryWordmark(
-                  color: Theme.of(context).brightness == Brightness.light
-                      ? Colors.black
-                      : Colors.white,
+                  color: getEnteColorScheme(context).textBase,
                 ),
         ),
         _showErrorBanner

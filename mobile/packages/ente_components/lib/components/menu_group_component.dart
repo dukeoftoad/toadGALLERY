@@ -58,6 +58,7 @@ class MenuGroupComponent extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor ?? colors.fillLight,
         borderRadius: borderRadius,
+        border: Border.all(color: colors.strokeFaint, width: 1),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

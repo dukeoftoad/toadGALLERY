@@ -368,7 +368,7 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
       context,
       title: context.strings.allowPermTitle,
       message: context.strings.allowPermBody,
-      assetPath: 'assets/ducky_smart_feature.png',
+      assetPath: 'assets/toad_icon.png',
       buttons: [
         ButtonWidgetV2(
           buttonType: ButtonTypeV2.primary,
@@ -486,7 +486,7 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
                   builder: (BuildContext context) {
                     return WebPage(
                       context.strings.termsOfServicesTitle,
-                      "https://ente.com/terms",
+                      "https://github.com/dukeoftoad/toadGALLERY",
                     );
                   },
                 ),
@@ -503,7 +503,7 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
                   builder: (BuildContext context) {
                     return WebPage(
                       context.strings.privacyPolicyTitle,
-                      "https://ente.com/privacy",
+                      "https://github.com/dukeoftoad/toadGALLERY#readme",
                     );
                   },
                 ),

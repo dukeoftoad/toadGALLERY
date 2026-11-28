@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import "package:toadgallery/models/api/collection/user.dart";
 import "package:toadgallery/models/file/file.dart";
 import 'package:toadgallery/models/file/trash_file.dart';
-import 'package:toadgallery/ui/sharing/user_avatar_widget.dart';
+import 'package:toadgallery/ui/common/user_avatar_widget.dart';
 import "package:toadgallery/utils/avatar_util.dart";
 
 class ThumbnailPlaceHolder extends StatelessWidget {

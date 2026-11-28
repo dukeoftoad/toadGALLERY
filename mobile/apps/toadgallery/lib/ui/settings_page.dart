@@ -7,20 +7,11 @@ import "package:ente_ui/components/settings/app_version_widget.dart";
 import "package:ente_ui/pages/settings_search_page.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
-import "package:toadgallery/core/configuration.dart";
-import "package:toadgallery/emergency/emergency_page.dart";
-import "package:toadgallery/models/user_details.dart";
 import "package:toadgallery/service_locator.dart";
-import "package:toadgallery/services/account/user_service.dart";
-import "package:toadgallery/ui/growth/referral_screen.dart";
 import "package:toadgallery/ui/notification/toast.dart";
 import "package:toadgallery/ui/notification/update/change_log_page.dart";
 import "package:toadgallery/ui/settings/about/about_us_page.dart";
-import "package:toadgallery/ui/settings/account/account_settings_page.dart";
 import "package:toadgallery/ui/settings/appearance/appearance_settings_page.dart";
-import "package:toadgallery/ui/settings/backup/backup_settings_page.dart";
-import "package:toadgallery/ui/settings/backup/free_space_options.dart";
-import "package:toadgallery/ui/settings/cast/cast_settings_page.dart";
 import "package:toadgallery/ui/settings/debug/debug_settings_page.dart";
 import "package:toadgallery/ui/settings/debug/ml_debug_settings_page.dart";
 import "package:toadgallery/ui/settings/inherited_settings_state.dart";
@@ -29,12 +20,8 @@ import "package:toadgallery/ui/settings/ml/machine_learning_settings_page.dart";
 import "package:toadgallery/ui/settings/notification_settings_screen.dart";
 import "package:toadgallery/ui/settings/search/settings_search_registry.dart";
 import "package:toadgallery/ui/settings/security/security_settings_page.dart";
-import "package:toadgallery/ui/settings/storage_card_widget.dart";
-import "package:toadgallery/ui/settings/streaming/video_streaming_settings_page.dart";
 import "package:toadgallery/ui/settings/support/help_support_page.dart";
 import "package:toadgallery/ui/settings/widget_settings_screen.dart";
-import "package:toadgallery/ui/sharing/verify_identity_dialog.dart";
-import "package:toadgallery/utils/dialog_util.dart";
 
 class SettingsPage extends StatelessWidget {
   final ValueNotifier<String?> emailNotifier;
@@ -56,117 +43,67 @@ class _SettingsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasLoggedIn = Configuration.instance.isLoggedIn();
-
-    return AnimatedBuilder(
-      animation: emailNotifier,
-      builder: (context, _) {
-        final email = hasLoggedIn ? emailNotifier.value ?? "" : "";
-        final title = email.isEmpty ? context.strings.settings : email;
-
-        return SettingsPageScaffold(
-          title: title,
-          actions: _buildHeaderActions(context),
-          onTitleDoubleTap: email.isEmpty
-              ? null
-              : () => _showVerifyIdentityDialog(context),
-          onTitleLongPress: email.isEmpty
-              ? null
-              : () => _showVerifyIdentityDialog(context),
-          children: [
-            if (hasLoggedIn && !isLocalGalleryMode) ...[
-              const StorageCardWidget(),
-              const SizedBox(height: 16),
-              _buildMenuItem(
-                title: context.strings.account,
-                icon: HugeIcons.strokeRoundedUser,
-                onTap: () async {
-                  await routeToPage(context, const AccountSettingsPage());
-                },
-              ),
-              const SizedBox(height: 8),
-              _buildMenuItem(
-                title: context.strings.backup,
-                icon: HugeIcons.strokeRoundedCloudUpload,
-                onTap: () async {
-                  await routeToPage(context, const BackupSettingsPage());
-                },
-              ),
-              const SizedBox(height: 8),
-            ],
-            _buildMenuItem(
-              title: context.strings.security,
-              icon: HugeIcons.strokeRoundedSecurityCheck,
-              onTap: () async {
-                await routeToPage(context, const SecuritySettingsPage());
-              },
-            ),
-            const SizedBox(height: 8),
-            _buildMenuItem(
-              title: context.strings.appearance,
-              icon: HugeIcons.strokeRoundedPaintBoard,
-              onTap: () async {
-                await routeToPage(context, const AppearanceSettingsPage());
-              },
-            ),
-            const SizedBox(height: 8),
-            if (isLocalGalleryMode) ...[
-              _buildOfflineFeaturesCard(context),
-              const SizedBox(height: 8),
-            ],
-            if (hasLoggedIn && !isLocalGalleryMode) ...[
-              _buildPersonalFeaturesCard(context),
-              const SizedBox(height: 8),
-              _buildFeaturesAndPlansCard(context),
-              const SizedBox(height: 8),
-            ],
-            _buildMenuItem(
-              title: context.strings.helpAndSupport,
-              icon: HugeIcons.strokeRoundedHelpCircle,
-              onTap: () async {
-                await routeToPage(context, const HelpSupportPage());
-              },
-            ),
-            const SizedBox(height: 8),
-            _buildMenuItem(
-              title: context.strings.about,
-              icon: HugeIcons.strokeRoundedInformationCircle,
-              onTap: () async {
-                await routeToPage(context, const AboutUsPage());
-              },
-            ),
-            if (hasLoggedIn && !isLocalGalleryMode) ...[
-              const SizedBox(height: 8),
-              _buildLogoutCard(context),
-            ],
-            const SizedBox(height: 32),
-            AppVersionWidget(
-              onTap: () => showChangeLogSheet(context),
-            ),
-            if (hasLoggedIn &&
-                !isLocalGalleryMode &&
-                (flagService.flags.internalUser || kDebugMode)) ...[
-              _buildMenuItem(
-                title: "Debug",
-                icon: HugeIcons.strokeRoundedBug02,
-                onTap: () async {
-                  await routeToPage(context, const DebugSettingsPage());
-                },
-              ),
-              const SizedBox(height: 8),
-              _buildMenuItem(
-                title: "ML Debug",
-                icon: HugeIcons.strokeRoundedAiBrain01,
-                onTap: () async {
-                  await routeToPage(context, const MLDebugSettingsPage());
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-            const SizedBox(height: 60),
-          ],
-        );
-      },
+    return SettingsPageScaffold(
+      title: context.strings.settings,
+      actions: _buildHeaderActions(context),
+      children: [
+        _buildMenuItem(
+          title: context.strings.security,
+          icon: HugeIcons.strokeRoundedSecurityCheck,
+          onTap: () async {
+            await routeToPage(context, const SecuritySettingsPage());
+          },
+        ),
+        const SizedBox(height: 8),
+        _buildMenuItem(
+          title: context.strings.appearance,
+          icon: HugeIcons.strokeRoundedPaintBoard,
+          onTap: () async {
+            await routeToPage(context, const AppearanceSettingsPage());
+          },
+        ),
+        const SizedBox(height: 8),
+        _buildOfflineFeaturesCard(context),
+        const SizedBox(height: 8),
+        _buildMenuItem(
+          title: context.strings.helpAndSupport,
+          icon: HugeIcons.strokeRoundedHelpCircle,
+          onTap: () async {
+            await routeToPage(context, const HelpSupportPage());
+          },
+        ),
+        const SizedBox(height: 8),
+        _buildMenuItem(
+          title: context.strings.about,
+          icon: HugeIcons.strokeRoundedInformationCircle,
+          onTap: () async {
+            await routeToPage(context, const AboutUsPage());
+          },
+        ),
+        const SizedBox(height: 32),
+        AppVersionWidget(
+          onTap: () => showChangeLogSheet(context),
+        ),
+        if (kDebugMode) ...[
+          _buildMenuItem(
+            title: "Debug",
+            icon: HugeIcons.strokeRoundedBug02,
+            onTap: () async {
+              await routeToPage(context, const DebugSettingsPage());
+            },
+          ),
+          const SizedBox(height: 8),
+          _buildMenuItem(
+            title: "ML Debug",
+            icon: HugeIcons.strokeRoundedAiBrain01,
+            onTap: () async {
+              await routeToPage(context, const MLDebugSettingsPage());
+            },
+          ),
+          const SizedBox(height: 16),
+        ],
+        const SizedBox(height: 60),
+      ],
     );
   }
 
@@ -251,132 +188,6 @@ class _SettingsBody extends StatelessWidget {
     );
   }
 
-  Widget _buildPersonalFeaturesCard(BuildContext context) {
-    return MenuGroupComponent(
-      items: [
-        _buildMenuItem(
-          title: context.strings.legacy,
-          icon: HugeIcons.strokeRoundedFavourite,
-          showOnlyLoadingState: true,
-          onTap: () async {
-            final hasAuthenticated =
-                kDebugMode ||
-                await LocalAuthenticationService.instance
-                    .requestLocalAuthentication(
-                      context,
-                      context.strings.authToManageLegacy,
-                    );
-            if (hasAuthenticated) {
-              if (!context.mounted) return;
-              await Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (BuildContext context) {
-                    return const EmergencyPage();
-                  },
-                ),
-              );
-            }
-          },
-        ),
-        _buildMenuItem(
-          title: context.strings.family,
-          icon: HugeIcons.strokeRoundedUserMultiple,
-          showOnlyLoadingState: true,
-          onTap: () async {
-            late final UserDetails userDetails;
-            try {
-              userDetails = await UserService.instance.getUserDetailsV2(
-                memoryCount: false,
-              );
-            } catch (error) {
-              if (!context.mounted) {
-                return;
-              }
-              await showGenericErrorDialog(context: context, error: error);
-              return;
-            }
-            if (!context.mounted) {
-              return;
-            }
-            await billingService.launchFamilyPortal(
-              context,
-              userDetails,
-              refreshOnOpen: false,
-            );
-          },
-        ),
-        _buildMenuItem(
-          title: context.strings.referrals,
-          icon: HugeIcons.strokeRoundedTicketStar,
-          showOnlyLoadingState: true,
-          onTap: () async {
-            await openReferralScreen(context);
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFeaturesAndPlansCard(BuildContext context) {
-    return MenuGroupComponent(
-      items: [
-        _buildMenuItem(
-          title: context.strings.freeUpSpace,
-          icon: HugeIcons.strokeRoundedRocket01,
-          showOnlyLoadingState: true,
-          onTap: () async {
-            await routeToPage(context, const FreeUpSpaceOptionsScreen());
-          },
-        ),
-        _buildMenuItem(
-          title: context.strings.machineLearning,
-          icon: HugeIcons.strokeRoundedMagicWand01,
-          onTap: () async {
-            await routeToPage(context, const MachineLearningSettingsPage());
-          },
-        ),
-        _buildMenuItem(
-          title: context.strings.memories,
-          icon: HugeIcons.strokeRoundedSparkles,
-          onTap: () async {
-            await routeToPage(context, const MemoriesSettingsScreen());
-          },
-        ),
-        _buildMenuItem(
-          title: context.strings.notifications,
-          icon: HugeIcons.strokeRoundedNotification01,
-          onTap: () async {
-            await routeToPage(context, const NotificationSettingsScreen());
-          },
-        ),
-        _buildMenuItem(
-          title: context.strings.widgets,
-          icon: HugeIcons.strokeRoundedAlignBoxBottomRight,
-          onTap: () async {
-            await routeToPage(context, const WidgetSettingsScreen());
-          },
-        ),
-        _buildMenuItem(
-          title: context.strings.videoStreaming,
-          icon: HugeIcons.strokeRoundedVideoCameraAi,
-          onTap: () async {
-            await routeToPage(context, const VideoStreamingSettingsPage());
-          },
-        ),
-        if (flagService.enableMultiCast)
-          _buildMenuItem(
-            title: context.strings.castSessions,
-            icon: HugeIcons.strokeRoundedTvSmart,
-            showOnlyLoadingState: true,
-            onTap: () async {
-              await openCastSettingsPage(context);
-            },
-          ),
-        _buildMapsMenuItem(context),
-      ],
-    );
-  }
-
   SettingsItem _buildMapsMenuItem(BuildContext context) {
     return _buildMenuItem(
       title: context.strings.maps,
@@ -395,39 +206,6 @@ class _SettingsBody extends StatelessWidget {
           }
         },
       ),
-    );
-  }
-
-  Widget _buildLogoutCard(BuildContext context) {
-    return _buildMenuItem(
-      title: context.strings.logout,
-      icon: HugeIcons.strokeRoundedLogout05,
-      isDestructive: true,
-      onTap: () async {
-        _onLogoutTapped(context);
-      },
-    );
-  }
-
-  void _onLogoutTapped(BuildContext context) {
-    showChoiceActionSheet(
-      context,
-      title: context.strings.warning,
-      body: context.strings.areYouSureYouWantToLogout,
-      illustration: Image.asset("assets/warning-grey.png"),
-      firstButtonLabel: context.strings.yes,
-      isCritical: true,
-      firstButtonOnTap: () async {
-        await UserService.instance.logout(context);
-      },
-    );
-  }
-
-  Future<void> _showVerifyIdentityDialog(BuildContext context) async {
-    await showVerifyIdentitySheet(
-      context,
-      self: true,
-      title: context.strings.verifyIDLabel,
     );
   }
 }

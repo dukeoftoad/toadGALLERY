@@ -33,7 +33,6 @@ import "package:toadgallery/services/rewind/rewind_progress.dart";
 import "package:toadgallery/services/rewind/rewind_request.dart";
 import "package:toadgallery/services/sync/local_sync_service.dart";
 import "package:toadgallery/services/sync/offline_import_metadata_service.dart";
-import "package:toadgallery/services/sync/remote_sync_service.dart";
 import "package:toadgallery/src/rust/api/ml_db_api.dart" show MlStore;
 import "package:toadgallery/src/rust/api/rewind_api.dart" as rust;
 import "package:toadgallery/ui/rewind/copy/rewind_copy.dart";
@@ -612,9 +611,8 @@ class RewindService {
   int? get _owner =>
       isLocalGalleryMode ? 0 : Configuration.instance.getUserID();
 
-  bool get _hasSyncedLibrary => isLocalGalleryMode
-      ? LocalSyncService.instance.hasCompletedFirstImport()
-      : RemoteSyncService.instance.isFirstRemoteSyncDone();
+  bool get _hasSyncedLibrary =>
+      LocalSyncService.instance.hasCompletedFirstImport();
 
   Future<String> _cacheDirectory() async => path.join(
     (await getApplicationSupportDirectory()).path,

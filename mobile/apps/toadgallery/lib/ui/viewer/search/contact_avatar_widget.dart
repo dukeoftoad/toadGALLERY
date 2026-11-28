@@ -6,7 +6,7 @@ import "package:toadgallery/core/event_bus.dart";
 import "package:toadgallery/events/contacts_changed_event.dart";
 import "package:toadgallery/models/api/collection/user.dart";
 import "package:toadgallery/services/photos_contacts_service.dart";
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 import "package:toadgallery/ui/viewer/people/face_thumbnail_squircle.dart";
 import "package:toadgallery/ui/viewer/people/person_face_widget.dart";
 

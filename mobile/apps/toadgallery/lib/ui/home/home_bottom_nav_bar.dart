@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ente_components/theme/icon_sizes.dart';
 import 'package:ente_components/theme/radii.dart';
 import 'package:ente_components/theme/spacing.dart';
-import 'package:ente_components/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:toadgallery/core/event_bus.dart';
@@ -11,11 +10,12 @@ import 'package:toadgallery/events/tab_changed_event.dart';
 import 'package:toadgallery/models/home_tab.dart';
 import "package:toadgallery/models/selected_albums.dart";
 import 'package:toadgallery/models/selected_files.dart';
+import 'package:toadgallery/theme/ente_theme.dart';
 import 'package:toadgallery/ui/tabs/nav_bar.dart';
 
-const double homeBottomNavigationBarHeight = 70;
-const double _homeNavButtonPadding = 10;
-const double _homeNavItemSpacing = 22;
+const double homeBottomNavigationBarHeight = 72;
+const double _homeNavButtonPadding = 6;
+const double _homeNavItemSpacing = 12;
 
 class HomeBottomNavigationBar extends StatefulWidget {
   const HomeBottomNavigationBar(
@@ -192,53 +192,73 @@ class _HomeNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.componentColors;
+    final colorScheme = getEnteColorScheme(context);
+    final isDark = EnteTheme.isDark(context);
     final tabIndices = homeTabIndices(showFeed: showFeed);
-    return GNav(
-      curve: Curves.easeOutExpo,
-      backgroundColor: colors.fillLight,
-      mainAxisAlignment: MainAxisAlignment.center,
-      padding: const EdgeInsets.all(_homeNavButtonPadding),
-      duration: const Duration(milliseconds: 200),
-      gap: 0,
-      borderRadius: Radii.button,
-      boxShadow: const [
-        BoxShadow(
-          color: Color.fromRGBO(0, 0, 0, 0.25),
-          offset: Offset(0, 4),
-          blurRadius: 8.75,
-        ),
-      ],
-      tabBorderRadius: Radii.md,
-      tabBackgroundColor: colors.fillDark,
-      haptic: false,
-      selectedIndex: tabIndices.indexOf(selectedIndex),
-      onTabChange: (index) => onTabChange(tabIndices[index]),
-      tabs: List.generate(tabIndices.length, (index) {
-        final tabIndex = tabIndices[index];
-        final tab = _tabs[tabIndex];
-        return GButton(
-          margin: EdgeInsets.only(
-            left: index == 0 ? Spacing.lg : _homeNavItemSpacing,
-            right: index == tabIndices.length - 1
-                ? Spacing.lg
-                : _homeNavItemSpacing,
-            top: Spacing.md,
-            bottom: Spacing.md,
+    final navBackground = isDark
+        ? colorScheme.backgroundElevated
+        : colorScheme.backgroundElevated2;
+    final activePillColor = isDark
+        ? colorScheme.backgroundElevated2
+        : colorScheme.greenBase;
+    final activeIconColor = isDark
+        ? colorScheme.primary300
+        : Colors.white;
+    final inactiveIconColor = colorScheme.textBase;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.lg),
+        border: Border.all(color: colorScheme.greenStroke, width: 1),
+      ),
+      child: GNav(
+        curve: Curves.easeOutExpo,
+        backgroundColor: navBackground,
+        mainAxisAlignment: MainAxisAlignment.center,
+        padding: const EdgeInsets.all(_homeNavButtonPadding),
+        duration: const Duration(milliseconds: 200),
+        gap: 0,
+        borderRadius: Radii.lg,
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.08),
+            offset: Offset(0, 4),
+            blurRadius: 12,
           ),
-          text: '',
-          semanticLabel: tab.semanticLabel,
-          semanticIdentifier: tab.semanticIdentifier,
-          leading: SizedBox.square(
-            dimension: IconSizes.small,
-            child: _HomeNavIcon(
-              tab: tab,
-              selected: selectedIndex == tabIndex,
-              color: colors.iconColor,
+        ],
+        tabBorderRadius: Radii.md,
+        tabBackgroundColor: activePillColor,
+        haptic: false,
+        selectedIndex: tabIndices.indexOf(selectedIndex),
+        onTabChange: (index) => onTabChange(tabIndices[index]),
+        tabs: List.generate(tabIndices.length, (index) {
+          final tabIndex = tabIndices[index];
+          final tab = _tabs[tabIndex];
+          final isSelected = selectedIndex == tabIndex;
+          return GButton(
+            margin: EdgeInsets.only(
+              left: index == 0 ? Spacing.sm : _homeNavItemSpacing,
+              right: index == tabIndices.length - 1
+                  ? Spacing.sm
+                  : _homeNavItemSpacing,
+              top: Spacing.xs,
+              bottom: Spacing.xs,
             ),
-          ),
-        );
-      }),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+            text: '',
+            semanticLabel: tab.semanticLabel,
+            semanticIdentifier: tab.semanticIdentifier,
+            leading: SizedBox.square(
+              dimension: IconSizes.small,
+              child: _HomeNavIcon(
+                tab: tab,
+                selected: isSelected,
+                color: isSelected ? activeIconColor : inactiveIconColor,
+              ),
+            ),
+          );
+        }),
+      ),
     );
   }
 }

@@ -56,7 +56,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                 children: [
                   Flexible(
                     child: Text(
-                      l10n.sendToEmail(email: supportEmail),
+                      l10n.sendToEmail(email: "https://github.com/dukeoftoad/toadGALLERY/issues"),
                       textAlign: TextAlign.center,
                       style: TextStyles.mini.copyWith(color: colors.textLight),
                     ),
@@ -68,7 +68,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                     tooltip: l10n.copyEmailAddress,
                     size: 32,
                     iconSize: IconSizes.small,
-                    onTap: () => _copyToClipboard(supportEmail),
+                    onTap: () => _copyToClipboard("https://github.com/dukeoftoad/toadGALLERY/issues"),
                   ),
                 ],
               ),

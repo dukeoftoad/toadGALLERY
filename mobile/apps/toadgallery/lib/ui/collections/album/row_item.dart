@@ -13,13 +13,14 @@ import 'package:toadgallery/models/collection/collection_items.dart';
 import 'package:toadgallery/models/file/file.dart';
 import "package:toadgallery/models/selected_albums.dart";
 import "package:toadgallery/services/collections_service.dart";
-import "package:toadgallery/ui/components/collection_share_badge.dart";
 import "package:toadgallery/ui/common/album_share_info_widget.dart";
 import "package:toadgallery/ui/common/more_count_badge.dart";
 import "package:toadgallery/ui/common/user_avatar_widget.dart";
+import "package:toadgallery/ui/components/collection_share_badge.dart";
 import 'package:toadgallery/ui/viewer/file/no_thumbnail_widget.dart';
 import 'package:toadgallery/ui/viewer/file/thumbnail_widget.dart';
 import 'package:toadgallery/ui/viewer/gallery/collection_page.dart';
+
 
 class AlbumRowItemWidget extends StatelessWidget {
   final Collection c;

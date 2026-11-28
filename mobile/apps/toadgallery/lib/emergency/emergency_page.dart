@@ -14,13 +14,14 @@ import "package:toadgallery/services/authenticated_session.dart";
 import "package:toadgallery/services/contacts/contact_identity_resolver.dart";
 import "package:toadgallery/services/legacy.dart" as legacy;
 import "package:toadgallery/theme/ente_theme.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 import "package:toadgallery/ui/components/alert_bottom_sheet.dart";
 import "package:toadgallery/ui/components/buttons/button_widget_v2.dart";
 import "package:toadgallery/ui/components/menu_item_widget/menu_item_widget_new.dart";
 import "package:toadgallery/ui/components/menu_section_title.dart";
 import "package:toadgallery/ui/components/title_bar_title_widget.dart";
 import "package:toadgallery/ui/notification/toast.dart";
-import "package:toadgallery/ui/common/user_avatar_widget.dart";
+
 
 class EmergencyPage extends StatefulWidget {
   const EmergencyPage({super.key});

@@ -9,12 +9,13 @@ import "package:toadgallery/models/collection/collection.dart";
 import "package:toadgallery/models/file/file.dart";
 import "package:toadgallery/models/selected_albums.dart";
 import "package:toadgallery/services/collections_service.dart";
-import "package:toadgallery/ui/components/collection_share_badge.dart";
-import "package:toadgallery/ui/components/thumbnail_list_item.dart";
 import "package:toadgallery/ui/common/album_share_info_widget.dart";
 import "package:toadgallery/ui/common/user_avatar_widget.dart";
+import "package:toadgallery/ui/components/collection_share_badge.dart";
+import "package:toadgallery/ui/components/thumbnail_list_item.dart";
 import "package:toadgallery/ui/viewer/file/no_thumbnail_widget.dart";
 import "package:toadgallery/ui/viewer/file/thumbnail_widget.dart";
+
 
 class AlbumListItemWidget extends StatelessWidget {
   static final double _trailingWidth =

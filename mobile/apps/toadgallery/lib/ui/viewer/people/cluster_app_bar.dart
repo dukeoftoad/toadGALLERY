@@ -202,8 +202,6 @@ class _AppBarWidgetState extends State<ClusterAppBar> {
             tooltip: context.strings.share,
             shouldSurfaceExecutionStates: false,
             onTap: () {},
-              shareButtonKey: shareButtonKey,
-            ),
           ),
         );
       }

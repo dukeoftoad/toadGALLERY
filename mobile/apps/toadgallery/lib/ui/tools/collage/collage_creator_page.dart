@@ -74,7 +74,7 @@ class _CollageCreatorPageState extends State<CollageCreatorPage> {
           .saveImage(
             compressedBytes,
             filename: fileName,
-            relativePath: "ente Collages",
+            relativePath: "toadGALLERY Collages",
           )
           .onError((err, st) async {
             return await (PhotoManager.editor.saveImage(
@@ -82,7 +82,7 @@ class _CollageCreatorPageState extends State<CollageCreatorPage> {
               filename: fileName,
             ));
           }));
-      final newFile = fileFromAsset("ente Collages", newAsset);
+      final newFile = fileFromAsset("toadGALLERY Collages", newAsset);
       SyncService.instance.sync().ignore();
       if (!mounted) return;
       showShortToast(context, context.strings.collageSaved);

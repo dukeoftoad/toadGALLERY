@@ -42,7 +42,10 @@ class HelpSupportPage extends StatelessWidget {
           icon: HugeIcons.strokeRoundedHelpCircle,
           showOnlyLoadingState: true,
           onTap: () async {
-            await openEmailComposer(context, to: supportEmail);
+            await launchUrlString(
+              "https://github.com/dukeoftoad/toadGALLERY/discussions",
+              mode: LaunchMode.externalApplication,
+            );
           },
         ),
         const SizedBox(height: 8),
@@ -52,7 +55,7 @@ class HelpSupportPage extends StatelessWidget {
           showOnlyLoadingState: true,
           onTap: () async {
             await launchUrlString(
-              githubDiscussionsUrl,
+              "https://github.com/dukeoftoad/toadGALLERY/issues/new",
               mode: LaunchMode.externalApplication,
             );
           },
@@ -88,30 +91,6 @@ class HelpSupportPage extends StatelessWidget {
           subText: l10n.searchAndDiscoveryDesc,
           icon: HugeIcons.strokeRoundedSearch01,
           faqUrl: _searchAndDiscoveryFaqUrl,
-        ),
-        const SizedBox(height: 8),
-        _buildHelpTopicItem(
-          context,
-          title: l10n.backupAndSync,
-          subText: l10n.backupAndSyncDesc,
-          icon: HugeIcons.strokeRoundedCloudUpload,
-          faqUrl: _backupAndSyncFaqUrl,
-        ),
-        const SizedBox(height: 8),
-        _buildHelpTopicItem(
-          context,
-          title: l10n.sharingAndCollaboration,
-          subText: l10n.sharingAndCollaborationDesc,
-          icon: HugeIcons.strokeRoundedShare04,
-          faqUrl: _sharingAndCollaborationFaqUrl,
-        ),
-        const SizedBox(height: 8),
-        _buildHelpTopicItem(
-          context,
-          title: l10n.storageAndPlans,
-          subText: l10n.storageAndPlansDesc,
-          icon: HugeIcons.strokeRoundedDatabase,
-          faqUrl: _storageAndPlansFaqUrl,
         ),
         const SizedBox(height: 8),
         _buildHelpTopicItem(

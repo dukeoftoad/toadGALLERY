@@ -19,7 +19,6 @@ import "package:toadgallery/services/machine_learning/face_ml/feedback/cluster_f
 import "package:toadgallery/services/machine_learning/ml_result.dart";
 import 'package:toadgallery/ui/actions/collection/collection_sharing_actions.dart';
 import 'package:toadgallery/ui/components/buttons/button_widget.dart';
-import 'package:toadgallery/ui/sharing/share_person_sheet.dart';
 import "package:toadgallery/ui/viewer/gallery/gallery_app_bar_actions.dart";
 import "package:toadgallery/ui/viewer/gallery/gallery_app_bar_config.dart";
 import "package:toadgallery/ui/viewer/gallery/gallery_app_bar_widget.dart";
@@ -202,9 +201,7 @@ class _AppBarWidgetState extends State<ClusterAppBar> {
             iconSize: onCover ? IconSizes.medium : IconSizes.small,
             tooltip: context.strings.share,
             shouldSurfaceExecutionStates: false,
-            onTap: () => showSharePersonSheet(
-              context,
-              files: shareableFiles.toList(),
+            onTap: () {},
               shareButtonKey: shareButtonKey,
             ),
           ),

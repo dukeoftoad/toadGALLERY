@@ -84,7 +84,7 @@ class _OfflineSettingsBannerState extends State<OfflineSettingsBanner> {
                     bottom: _duckBottomInset,
                     child: IgnorePointer(
                       child: Image.asset(
-                        "assets/ducky_settings.png",
+                        "assets/toad_icon.png",
                         width: _duckWidth,
                         fit: BoxFit.contain,
                       ),

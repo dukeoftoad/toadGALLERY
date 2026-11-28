@@ -14,7 +14,7 @@ import "package:toadgallery/services/collections_service.dart";
 import 'package:toadgallery/services/social_notification_coordinator.dart';
 import "package:toadgallery/theme/ente_theme.dart";
 import "package:toadgallery/ui/components/buttons/icon_button_widget.dart";
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 import "package:toadgallery/ui/social/social_actor_contact_navigation.dart";
 import "package:toadgallery/ui/social/widgets/collection_selector_widget.dart";
 import "package:toadgallery/ui/social/widgets/resolved_social_user_name.dart";

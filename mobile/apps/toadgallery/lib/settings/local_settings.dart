@@ -620,26 +620,13 @@ class LocalSettings {
     await _prefs.setBool(_kChristmasBannerEnabled, value);
   }
 
-  AppMode get appMode {
-    if (_cachedAppMode != null) return _cachedAppMode!;
+  AppMode get appMode => AppMode.localGallery;
 
-    final savedIndex = _prefs.getInt(_kAppMode);
-    if (savedIndex != null &&
-        savedIndex >= 0 &&
-        savedIndex < AppMode.values.length) {
-      _cachedAppMode = AppMode.values[savedIndex];
-      return _cachedAppMode!;
-    }
-
-    _cachedAppMode = AppMode.enteGallery;
-    return _cachedAppMode!;
-  }
-
-  bool get isAppModeSet => _prefs.containsKey(_kAppMode);
+  bool get isAppModeSet => true;
 
   Future<void> setAppMode(AppMode mode) async {
-    await _prefs.setInt(_kAppMode, mode.index);
-    _cachedAppMode = mode;
+    await _prefs.setInt(_kAppMode, AppMode.localGallery.index);
+    _cachedAppMode = AppMode.localGallery;
   }
 
   bool get showLocalGalleryModeOption =>

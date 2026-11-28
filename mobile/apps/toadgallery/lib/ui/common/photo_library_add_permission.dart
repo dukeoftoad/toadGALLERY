@@ -37,7 +37,7 @@ Future<bool> ensurePhotoLibraryAddPermission(BuildContext context) async {
     message: isRestricted
         ? context.strings.photoLibraryAddPermissionRestricted
         : context.strings.photoLibraryAddPermissionRequired,
-    assetPath: "assets/ducky_smart_feature.png",
+    assetPath: "assets/toad_icon.png",
     buttons: isRestricted
         ? null
         : [

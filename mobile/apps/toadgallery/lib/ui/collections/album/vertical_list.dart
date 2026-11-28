@@ -16,7 +16,6 @@ import 'package:toadgallery/models/collection/collection_items.dart';
 import 'package:toadgallery/models/selected_files.dart';
 import 'package:toadgallery/services/collections_service.dart';
 import "package:toadgallery/services/hidden_service.dart";
-import 'package:toadgallery/services/sync/remote_sync_service.dart';
 import "package:toadgallery/ui/actions/collection/collection_file_actions.dart";
 import "package:toadgallery/ui/actions/collection/collection_sharing_actions.dart";
 import "package:toadgallery/ui/collections/album/column_item.dart";
@@ -24,7 +23,6 @@ import "package:toadgallery/ui/collections/album/new_list_item.dart";
 import 'package:toadgallery/ui/collections/collection_action_sheet.dart';
 import "package:toadgallery/ui/collections/shared_media_backup_sheet.dart";
 import 'package:toadgallery/ui/notification/toast.dart';
-import "package:toadgallery/ui/sharing/share_collection_page.dart";
 import 'package:toadgallery/ui/viewer/gallery/collection_page.dart';
 import "package:toadgallery/ui/viewer/gallery/empty_state.dart";
 import 'package:toadgallery/utils/dialog_util.dart';
@@ -490,15 +488,6 @@ class _AlbumVerticalListWidgetState extends State<AlbumVerticalListWidget> {
     BuildContext context,
     Collection collection,
   ) {
-    if (Configuration.instance.getUserID() == collection.owner.id) {
-      unawaited(routeToPage(context, ShareCollectionPage(collection)));
-    } else {
-      showGenericErrorDialog(
-        context: context,
-        error: Exception("Can not share collection owned by others"),
-      ).ignore();
-      _logger.severe("Cannot share collections owned by others");
-    }
     return Future.value(true);
   }
 
@@ -564,7 +553,6 @@ class _AlbumVerticalListWidgetState extends State<AlbumVerticalListWidget> {
       );
       await dialog.hide();
       CollectionsService.instance.recordCollectionUsage(toCollectionID);
-      unawaited(RemoteSyncService.instance.sync(silently: true));
       widget.selectedFiles?.clearAll();
 
       return true;
@@ -599,7 +587,6 @@ class _AlbumVerticalListWidgetState extends State<AlbumVerticalListWidget> {
         widget.selectedFiles!.files.toList(),
       );
       CollectionsService.instance.recordCollectionUsage(toCollectionID);
-      unawaited(RemoteSyncService.instance.sync(silently: true));
       widget.selectedFiles?.clearAll();
       await dialog.hide();
       return true;

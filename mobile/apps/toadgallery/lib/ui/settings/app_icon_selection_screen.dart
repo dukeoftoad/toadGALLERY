@@ -8,15 +8,9 @@ import "package:logging/logging.dart";
 import "package:toadgallery/theme/ente_theme.dart";
 
 enum AppIcon {
-  iconGreen("Default", "IconGreen", "assets/launcher_icon/icon-green.png"),
+  iconGreen("Sage", "IconGreen", "assets/launcher_icon/icon-green.png"),
   iconLight("Light", "IconLight", "assets/launcher_icon/icon-light.png"),
-  iconDark("Dark", "IconDark", "assets/launcher_icon/icon-dark.png"),
-  iconOG("OG", "IconOG", "assets/launcher_icon/icon-og.png"),
-  iconDuckyHuggingE(
-    "Ducky",
-    "IconDuckyHuggingE",
-    "assets/launcher_icon/icon-ducky-hugging-e.png",
-  );
+  iconDark("Dark", "IconDark", "assets/launcher_icon/icon-dark.png");
 
   final String name;
   final String id;

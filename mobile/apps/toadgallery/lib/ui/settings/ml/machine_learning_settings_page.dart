@@ -170,7 +170,7 @@ class _MachineLearningSettingsPageState
           const SizedBox(height: 20),
           Center(
             child: Image.asset(
-              "assets/ducky_ml.png",
+              "assets/toad_icon.png",
               height: 150,
               fit: BoxFit.contain,
             ),
@@ -617,7 +617,7 @@ class _MLProcessingIssuesBlurb extends StatelessWidget {
                       sendLogs(
                         context,
                         context.strings.contactUs,
-                        "support@ente.com",
+                        "https://github.com/dukeoftoad/toadGALLERY/issues",
                         postShare: () {},
                         subject: "Machine learning processing issue",
                         body: context.strings.mlItemsCouldNotBeProcessed(

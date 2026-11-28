@@ -44,7 +44,6 @@ import 'package:toadgallery/services/app_lifecycle_service.dart';
 import "package:toadgallery/services/favorites_service.dart";
 import 'package:toadgallery/services/memory_share_service.dart';
 import 'package:toadgallery/services/sync/local_sync_service.dart';
-import 'package:toadgallery/services/sync/remote_sync_service.dart';
 import "package:toadgallery/settings/local_settings.dart";
 import "package:toadgallery/src/rust/api/cast_api.dart";
 import "package:toadgallery/utils/dialog_util.dart";
@@ -874,7 +873,6 @@ class CollectionsService {
         role: role.toStringVal(),
       );
       _cacheSharees(_collectionIDToCollections[collectionID]!, sharees);
-      RemoteSyncService.instance.sync(silently: true).ignore();
       return sharees;
     } on DioException catch (e) {
       if (e.response?.statusCode == 402) {
@@ -911,7 +909,6 @@ class CollectionsService {
           role: shareRole,
         );
         _cacheSharees(_collectionIDToCollections[collectionID]!, sharees);
-        RemoteSyncService.instance.sync(silently: true).ignore();
       }
       return sharees;
     } on DioException catch (error) {
@@ -929,7 +926,6 @@ class CollectionsService {
         email: email,
       );
       _cacheSharees(_collectionIDToCollections[collectionID]!, sharees);
-      RemoteSyncService.instance.sync(silently: true).ignore();
       return sharees;
     } catch (e) {
       _logger.severe(e);
@@ -972,7 +968,6 @@ class CollectionsService {
         recipientEmail: recipientEmail,
         roles: roles,
       );
-      RemoteSyncService.instance.sync(silently: true).ignore();
       return {for (final result in results) result.collectionID: result.status};
     } on DioException catch (e) {
       if (e.response?.statusCode == 402) {
@@ -1000,7 +995,6 @@ class CollectionsService {
       collectionIDs: collectionIDs,
     );
     _cacheBulkUnshares(results, recipientUserID);
-    RemoteSyncService.instance.sync(silently: true).ignore();
     return {for (final result in results) result.collectionID: result.status};
   }
 
@@ -1098,9 +1092,6 @@ class CollectionsService {
     if (devicePathIDsToUnSync.isNotEmpty) {
       _logger.info(
         'turning off backup status for folders $devicePathIDsToUnSync',
-      );
-      await RemoteSyncService.instance.updateDeviceFolderSyncStatus(
-        devicePathIDsToUnSync,
       );
     }
   }
@@ -2587,7 +2578,6 @@ class CollectionsService {
         ),
       );
     }
-    RemoteSyncService.instance.sync(silently: true).ignore();
   }
 
   Future<void> suggestDeleteFromCollection(
@@ -2619,7 +2609,6 @@ class CollectionsService {
         type: EventType.deletedFromRemote,
       ),
     );
-    RemoteSyncService.instance.sync(silently: true).ignore();
   }
 
   Future<Collection> createAndCacheCollection(

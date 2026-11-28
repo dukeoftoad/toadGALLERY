@@ -19,7 +19,6 @@ import 'package:toadgallery/ui/common/web_page.dart';
 import "package:toadgallery/ui/components/alert_bottom_sheet.dart";
 import "package:toadgallery/ui/components/models/button_type.dart";
 import 'package:toadgallery/ui/notification/toast.dart';
-import 'package:toadgallery/ui/payment/subscription.dart';
 import 'package:toadgallery/utils/dialog_util.dart';
 
 enum PasswordEntryMode { set, update, reset }
@@ -394,14 +393,7 @@ class _PasswordEntryPageState extends State<PasswordEntryPage> {
           await dialog.hide();
           Configuration.instance.resetVolatilePassword();
           if (mounted) {
-            await Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (BuildContext context) {
-                  return getSubscriptionPage(isOnBoarding: true);
-                },
-              ),
-              (route) => route.isFirst,
-            );
+            Navigator.of(context).popUntil((route) => route.isFirst);
           }
           Bus.instance.fire(AccountConfiguredEvent());
         } catch (e, s) {

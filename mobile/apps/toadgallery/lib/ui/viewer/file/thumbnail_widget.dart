@@ -23,7 +23,7 @@ import 'package:toadgallery/module/download/thumbnail.dart';
 import 'package:toadgallery/service_locator.dart';
 import 'package:toadgallery/services/collections_service.dart';
 import 'package:toadgallery/services/favorites_service.dart';
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 import 'package:toadgallery/ui/viewer/file/file_icons_widget.dart';
 import 'package:toadgallery/ui/viewer/gallery/component/group/type.dart';
 import 'package:toadgallery/ui/viewer/gallery/state/gallery_context_state.dart';

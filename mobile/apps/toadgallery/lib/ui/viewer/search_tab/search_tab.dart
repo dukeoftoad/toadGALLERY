@@ -133,7 +133,7 @@ class _SearchHeader extends StatelessWidget {
     required this.searchField,
   });
 
-  static const _horizontalPadding = 15.0;
+  static const _horizontalPadding = 20.0;
   static const _topPadding = 12.0;
   static const _bottomPadding = 8.0;
   static const _expandedTitleGap = 16.0;

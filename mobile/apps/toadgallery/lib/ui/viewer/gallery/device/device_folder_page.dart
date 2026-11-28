@@ -15,7 +15,6 @@ import "package:toadgallery/models/file_load_result.dart";
 import "package:toadgallery/models/gallery_type.dart";
 import "package:toadgallery/models/selected_files.dart";
 import "package:toadgallery/service_locator.dart";
-import "package:toadgallery/services/sync/remote_sync_service.dart";
 import "package:toadgallery/ui/viewer/actions/file_selection_overlay_bar.dart";
 import "package:toadgallery/ui/viewer/gallery/device/backup_header_widget.dart";
 import "package:toadgallery/ui/viewer/gallery/device/skipped_device_folder_page.dart";
@@ -152,9 +151,6 @@ class _DeviceFolderPageState extends State<DeviceFolderPage> {
     }
     _logger.info("Toggling device folder sync status to $shouldBackup");
     try {
-      await RemoteSyncService.instance.updateDeviceFolderSyncStatus({
-        widget.deviceCollection.id: shouldBackup,
-      });
       await backupPreferenceService.setHasManualFolderSelection(true);
       if (!mounted) {
         return true;

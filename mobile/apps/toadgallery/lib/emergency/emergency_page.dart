@@ -20,7 +20,7 @@ import "package:toadgallery/ui/components/menu_item_widget/menu_item_widget_new.
 import "package:toadgallery/ui/components/menu_section_title.dart";
 import "package:toadgallery/ui/components/title_bar_title_widget.dart";
 import "package:toadgallery/ui/notification/toast.dart";
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 
 class EmergencyPage extends StatefulWidget {
   const EmergencyPage({super.key});

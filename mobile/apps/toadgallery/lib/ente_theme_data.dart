@@ -49,7 +49,7 @@ final lightThemeData = ThemeData(
     bodyMedium: const TextStyle(color: Colors.yellow),
     bodyLarge: const TextStyle(color: Colors.orange),
   ),
-  cardColor: const Color.fromRGBO(253, 252, 246, 1.0),
+  cardColor: const Color.fromRGBO(240, 247, 235, 1.0),
   dialogTheme: const DialogThemeData(
     backgroundColor: Color.fromRGBO(253, 252, 246, 1.0),
     titleTextStyle: TextStyle(
@@ -133,7 +133,7 @@ final darkThemeData = ThemeData(
     backgroundColor: backgroundColorDark,
     elevation: 0,
   ),
-  cardColor: const Color.fromRGBO(15, 25, 19, 1.0),
+  cardColor: const Color.fromRGBO(16, 27, 23, 1.0),
   dialogTheme: const DialogThemeData(
     backgroundColor: Color.fromRGBO(24, 35, 27, 1.0),
     titleTextStyle: TextStyle(
@@ -221,8 +221,8 @@ extension CustomColorScheme on ColorScheme {
   Color get imageEditorPrimaryColor => const Color.fromRGBO(47, 75, 58, 1);
 
   Color get editorBackgroundColor => brightness == Brightness.light
-      ? const Color(0xFFF6F3E8)
-      : const Color(0xFF18231B);
+      ? const Color(0xFFF9FAF5)
+      : const Color(0xFF101B17);
 
   Color get defaultBackgroundColor => brightness == Brightness.light
       ? backgroundColorLight

@@ -6,7 +6,7 @@ import "package:ente_components/hugeicons.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:flutter/cupertino.dart";
 import "package:flutter/material.dart";
-import "package:toadgallery/ui/sharing/share_components.dart";
+import "package:toadgallery/ui/common/share_components.dart";
 
 enum _FileShareAction { file, link }
 

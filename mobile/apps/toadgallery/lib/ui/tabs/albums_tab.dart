@@ -24,7 +24,6 @@ import "package:toadgallery/models/collection/collection.dart";
 import "package:toadgallery/models/selected_albums.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/collections_service.dart";
-import "package:toadgallery/services/sync/remote_sync_service.dart";
 import "package:toadgallery/settings/local_settings.dart";
 import "package:toadgallery/theme/ente_theme.dart";
 import "package:toadgallery/ui/collections/collection_list_page.dart";
@@ -282,20 +281,7 @@ class _AlbumsTabState extends State<AlbumsTab>
   Future<bool> _shouldShowDeleteEmptyAlbumsFor(
     List<Collection> collections,
   ) async {
-    if (!RemoteSyncService.instance.isFirstRemoteSyncDone()) {
-      return false;
-    }
-    final userID = Configuration.instance.getUserID();
-    if (userID == null) {
-      return false;
-    }
-    final collectionIDToLatestTimeCount = await CollectionsService.instance
-        .getCollectionIDToNewestFileTime();
-    final emptyAlbumCount = collections.where((collection) {
-      final latestTimeCount = collectionIDToLatestTimeCount[collection.id];
-      return collection.isOwner(userID) && latestTimeCount == null;
-    }).length;
-    return emptyAlbumCount > 2;
+    return false;
   }
 
   Future<void> _loadSharedCollections() async {

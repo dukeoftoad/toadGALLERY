@@ -3,7 +3,7 @@ import "package:flutter/material.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/update_service.dart";
 
-const _changelogUrl = "https://ente.com/help/photos/changelog";
+const _changelogUrl = "https://github.com/dukeoftoad/toadGALLERY/releases";
 
 Future<void> showAppUpdateSheet(
   BuildContext context, {

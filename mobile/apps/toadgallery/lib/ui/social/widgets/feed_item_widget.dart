@@ -10,7 +10,7 @@ import "package:toadgallery/services/collections_service.dart";
 import "package:toadgallery/theme/colors.dart";
 import "package:toadgallery/theme/ente_theme.dart";
 import "package:toadgallery/theme/text_style.dart";
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 import "package:toadgallery/ui/social/widgets/resolved_social_user_name.dart";
 import "package:toadgallery/ui/social/widgets/shared_photos_grid.dart";
 import "package:toadgallery/ui/viewer/file/thumbnail_widget.dart";

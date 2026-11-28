@@ -30,6 +30,13 @@ jobs:
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
 
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          cache-directories: |
+            mobile/apps/toadgallery/build/rust_builder
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -58,13 +65,37 @@ jobs:
           echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/release.jks"
           echo "SIGNING_KEY_PATH=${{ runner.temp }}/release.jks" >> "$GITHUB_ENV"
 
-      - name: Build release APK (universal, arm + arm64)
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK (release tags: arm + arm64)
+        if: startsWith(github.ref, 'refs/tags/v')
         working-directory: mobile/apps/toadgallery
         env:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
         run: flutter build apk --release --flavor independent --target-platform android-arm,android-arm64
+
+      - name: Build release APK (non-tag: arm64 only)
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        working-directory: mobile/apps/toadgallery
+        env:
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          CARGO_PROFILE_RELEASE_LTO: "off"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+        run: flutter build apk --release --flavor independent --target-platform android-arm64
+
+      - name: Rename release APK to ToadGallery
+        working-directory: mobile/apps/toadgallery/build/app/outputs/flutter-apk
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            mv app-independent-release.apk "ToadGallery-${{ github.ref_name }}.apk"
+          else
+            mv app-independent-release.apk "ToadGallery-arm64.apk"
+          fi
 
       - name: Report APK size breakdown
         working-directory: mobile/apps/toadgallery/build/app/outputs/flutter-apk
@@ -79,12 +110,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: toadgallery-android-apks
-          path: mobile/apps/toadgallery/build/app/outputs/flutter-apk/*.apk
+          path: mobile/apps/toadgallery/build/app/outputs/flutter-apk/ToadGallery*.apk
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: ToadGallery ${{ github.ref_name }}
           prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
           generate_release_notes: true
-          files: mobile/apps/toadgallery/build/app/outputs/flutter-apk/*.apk
+          files: mobile/apps/toadgallery/build/app/outputs/flutter-apk/ToadGallery-*.apk

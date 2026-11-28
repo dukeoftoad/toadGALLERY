@@ -2,8 +2,8 @@ import "dart:math";
 
 import "package:flutter/material.dart";
 import "package:toadgallery/models/api/collection/user.dart";
-import "package:toadgallery/ui/sharing/more_count_badge.dart";
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/more_count_badge.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 
 class AlbumSharesIcons extends StatelessWidget {
   final List<User> sharees;

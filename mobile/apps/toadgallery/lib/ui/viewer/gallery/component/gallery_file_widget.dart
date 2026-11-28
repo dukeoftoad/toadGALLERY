@@ -17,7 +17,7 @@ import "package:toadgallery/module/share/picker_result_uri.dart";
 import "package:toadgallery/services/app_lifecycle_service.dart";
 import "package:toadgallery/services/collections_service.dart";
 import "package:toadgallery/ui/common/touch_cross_detector.dart";
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 import "package:toadgallery/ui/viewer/actions/select_all_status_icon.dart";
 import "package:toadgallery/ui/viewer/file/detail_page.dart";
 import "package:toadgallery/ui/viewer/file/gallery_photo_page_route.dart";

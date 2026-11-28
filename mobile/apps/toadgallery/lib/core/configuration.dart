@@ -325,11 +325,6 @@ class Configuration implements LockScreenHost, AccountDeletionHost {
       } catch (e) {
         _logger.info("SmartAlbumsService not initialized", e);
       }
-      try {
-        billingService.clearCache();
-      } catch (e) {
-        _logger.info("BillingService not initialized", e);
-      }
       Bus.instance.fire(UserLoggedOutEvent());
     } else {
       await _preferences.setBool("auto_logout", true);
@@ -391,7 +386,7 @@ class Configuration implements LockScreenHost, AccountDeletionHost {
     await _storeTokenSecurely(token);
     await _preferences.remove(tokenKey);
     _cachedToken = token;
-    await localSettings.setAppMode(AppMode.enteGallery);
+    await localSettings.setAppMode(AppMode.localGallery);
     Bus.instance.fire(AppModeChangedEvent());
     Bus.instance.fire(SignedInEvent());
   }

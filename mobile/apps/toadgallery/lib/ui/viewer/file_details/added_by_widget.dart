@@ -4,7 +4,7 @@ import "package:flutter/material.dart";
 import "package:toadgallery/models/file/extensions/file_props.dart";
 import 'package:toadgallery/models/file/file.dart';
 import "package:toadgallery/services/collections_service.dart";
-import "package:toadgallery/ui/sharing/user_avatar_widget.dart";
+import "package:toadgallery/ui/common/user_avatar_widget.dart";
 import "package:toadgallery/utils/avatar_util.dart";
 
 class AddedByWidget extends StatelessWidget {

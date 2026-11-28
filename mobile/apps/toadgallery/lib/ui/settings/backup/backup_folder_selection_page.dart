@@ -13,7 +13,6 @@ import 'package:toadgallery/db/device_files_db.dart';
 import 'package:toadgallery/db/files_db.dart';
 import 'package:toadgallery/models/device_collection.dart';
 import 'package:toadgallery/service_locator.dart';
-import 'package:toadgallery/services/sync/remote_sync_service.dart';
 import 'package:toadgallery/ui/components/collection_share_badge.dart';
 import 'package:toadgallery/ui/settings/backup/backup_settings_screen.dart';
 import 'package:toadgallery/ui/viewer/file/thumbnail_widget.dart';
@@ -114,7 +113,6 @@ class _BackupFolderSelectionPageState extends State<BackupFolderSelectionPage> {
       await backupPreferenceService.setSelectAllFoldersForBackup(
         _allDevicePathIDs.length == _selectedDevicePathIDs.length,
       );
-      await RemoteSyncService.instance.updateDeviceFolderSyncStatus(syncStatus);
       await dialog.hide();
       await backupPreferenceService.setHasManualFolderSelection(true);
 

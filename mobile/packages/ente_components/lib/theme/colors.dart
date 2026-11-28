@@ -437,13 +437,13 @@ const Color greenLightHoverDark = Color.fromRGBO(36, 52, 42, 1);
 const Color greenLightPressedLight = Color.fromRGBO(196, 214, 172, 1);
 const Color greenLightPressedDark = Color.fromRGBO(42, 61, 48, 1);
 
-const Color greenStrokeLight = Color.fromRGBO(169, 194, 149, 1);
-const Color greenStrokeDark = Color.fromRGBO(61, 90, 71, 1);
+const Color greenStrokeLight = Color.fromRGBO(183, 214, 154, 1);
+const Color greenStrokeDark = Color.fromRGBO(64, 83, 73, 1);
 
-const Color greenDefaultLight = Color.fromRGBO(47, 75, 58, 1);
-const Color greenDefaultDark = Color.fromRGBO(157, 190, 132, 1);
+const Color greenDefaultLight = Color.fromRGBO(66, 107, 68, 1);
+const Color greenDefaultDark = Color.fromRGBO(183, 214, 154, 1);
 
-const Color greenDarkLight = Color.fromRGBO(36, 60, 46, 1);
+const Color greenDarkLight = Color.fromRGBO(32, 60, 49, 1);
 const Color greenDarkDark = Color.fromRGBO(130, 160, 108, 1);
 
 const Color greenDarkerLight = Color.fromRGBO(28, 48, 38, 1);
@@ -509,10 +509,10 @@ const Color cautionLightDark = Color.fromRGBO(41, 41, 41, 1);
 const Color cautionDefaultLight = Color.fromRGBO(217, 164, 65, 1);
 const Color cautionDefaultDark = Color.fromRGBO(217, 164, 65, 1);
 
-const Color textLightLight = Color.fromRGBO(101, 108, 98, 1);
+const Color textLightLight = Color.fromRGBO(101, 113, 95, 1);
 const Color textLightDark = Color.fromRGBO(153, 153, 153, 1);
 
-const Color textBaseLight = Color.fromRGBO(30, 41, 33, 1);
+const Color textBaseLight = Color.fromRGBO(32, 60, 49, 1);
 const Color textBaseDark = Color.fromRGBO(244, 241, 230, 1);
 
 const Color textDarkLight = Color.fromRGBO(26, 26, 26, 1);
@@ -533,16 +533,16 @@ const Color textReverseDark = Color.fromRGBO(0, 0, 0, 1);
 const Color iconColorLight = Color.fromRGBO(30, 41, 33, 0.75);
 const Color iconColorDark = Color.fromRGBO(255, 255, 255, 1);
 
-const Color backgroundBaseLight = Color.fromRGBO(246, 243, 232, 1);
-const Color backgroundBaseDark = Color.fromRGBO(15, 25, 19, 1);
+const Color backgroundBaseLight = Color.fromRGBO(249, 250, 245, 1);
+const Color backgroundBaseDark = Color.fromRGBO(8, 20, 15, 1);
 
 const Color fillLightLight = Color.fromRGBO(255, 255, 255, 1);
 const Color fillLightDark = Color.fromRGBO(33, 33, 33, 1);
 
-const Color fillBaseLight = Color.fromRGBO(47, 75, 58, 1);
+const Color fillBaseLight = Color.fromRGBO(66, 107, 68, 1);
 const Color fillBaseDark = Color.fromRGBO(244, 241, 230, 1);
 
-const Color fillDarkLight = Color.fromRGBO(233, 237, 218, 1);
+const Color fillDarkLight = Color.fromRGBO(231, 237, 223, 1);
 const Color fillDarkDark = Color.fromRGBO(20, 29, 23, 1);
 
 const Color fillDarkerLight = Color.fromRGBO(219, 215, 197, 1);

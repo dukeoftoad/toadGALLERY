@@ -4,10 +4,9 @@ import "package:ente_strings/ente_strings.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:logging/logging.dart";
-import "package:toadgallery/core/constants.dart";
 import "package:toadgallery/ui/notification/toast.dart";
-import "package:toadgallery/ui/settings/support/no_mail_app_sheet.dart";
 import "package:toadgallery/utils/email_util.dart";
+import "package:url_launcher/url_launcher.dart";
 
 class ReportIssuePage extends StatefulWidget {
   const ReportIssuePage({super.key});
@@ -157,10 +156,6 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
       _isSending = true;
     });
 
-    const recipientEmail = supportEmail;
-    String? logsZipFilePath;
-    String? logsLabel;
-
     try {
       final deviceInfo = await getSupportDeviceInfo();
       final body = buildSupportEmailBody(
@@ -170,51 +165,28 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
 
       if (_attachLogs) {
         if (!mounted) return;
-        logsZipFilePath = await getZippedLogsFile(
+        await getZippedLogsFile(
           context,
           reportText: buildSupportReportText(
-            to: recipientEmail,
+            to: "https://github.com/dukeoftoad/toadGALLERY/issues",
             subject: subject,
             body: body,
           ),
         );
-        logsLabel = l10n.export;
       }
 
-      late final bool didOpenComposer;
-      if (_attachLogs) {
-        if (!mounted) return;
-        didOpenComposer = await sendLogsWithSubjectAndBody(
-          context,
-          toEmail: recipientEmail,
-          subject: subject,
-          body: body,
-          zipFilePath: logsZipFilePath,
-        );
-      } else {
-        if (!mounted) return;
-        didOpenComposer = await sendComposedEmail(
-          to: recipientEmail,
-          subject: subject,
-          body: body,
-        );
-      }
-
-      if (didOpenComposer && mounted) {
+      final issueUri = Uri.https(
+        "github.com",
+        "/dukeoftoad/toadGALLERY/issues/new",
+        {"title": subject, "body": body},
+      );
+      final launched = await launchUrl(
+        issueUri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (launched && mounted) {
         Navigator.of(context).pop();
         return;
-      }
-
-      if (!didOpenComposer && mounted) {
-        await showNoMailAppSheet(
-          context,
-          toEmail: recipientEmail,
-          subject: subject,
-          message: description,
-          deviceInfo: deviceInfo,
-          logsLabel: logsLabel,
-          logsFilePath: logsZipFilePath,
-        );
       }
     } catch (e, s) {
       _logger.severe("Failed to report issue", e, s);

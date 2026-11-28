@@ -71,10 +71,11 @@ void main() {
 
     await _tapAllowanceText(tester, "Locker");
     await tester.pumpAndSettle();
-    // The Locker upsell sheet was removed: the allowance line has no action,
-    // must not open any sheet and must not disturb the selection.
+    // The Locker upsell sheet was removed: the allowance line no longer
+    // intercepts taps (they fall through to the plan selector like the rest
+    // of the card) and no sheet opens.
     expect(find.byType(BottomSheet), findsNothing);
-    expect(selections, 2);
+    expect(selections, 3);
 
     tester.platformDispatcher.textScaleFactorTestValue = 3;
     await tester.pumpAndSettle();

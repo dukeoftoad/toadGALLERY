@@ -377,7 +377,7 @@ class SuperLogging {
 
   static String _lastExtraLines = '';
 
-  static const Level rootLoggerLevel = kDebugMode ? Level.ALL : Level.INFO;
+  static const Level rootLoggerLevel = kDebugMode ? Level.ALL : Level.SEVERE;
 
   static const _logLevelDefine = String.fromEnvironment('ENTE_LOG_LEVEL');
 

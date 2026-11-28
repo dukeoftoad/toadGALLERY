@@ -22,24 +22,6 @@ class AboutSettingsSection extends StatelessWidget {
         showOnlyLoadingState: true,
         onTap: () => _openUrl('https://github.com/dukeoftoad/toadGALLERY'),
       ),
-      SettingsItem(
-        title: strings.blog,
-        icon: HugeIcons.strokeRoundedPencilEdit01,
-        showOnlyLoadingState: true,
-        onTap: () => _openUrl('https://ente.com/blog'),
-      ),
-      SettingsItem(
-        title: strings.privacy,
-        icon: HugeIcons.strokeRoundedShield01,
-        showOnlyLoadingState: true,
-        onTap: () => _openUrl('https://ente.com/privacy'),
-      ),
-      SettingsItem(
-        title: strings.termsOfServicesTitle,
-        icon: HugeIcons.strokeRoundedFile01,
-        showOnlyLoadingState: true,
-        onTap: () => _openUrl('https://ente.com/terms'),
-      ),
       if (onCheckForUpdates != null)
         SettingsItem(
           title: strings.checkForUpdates,

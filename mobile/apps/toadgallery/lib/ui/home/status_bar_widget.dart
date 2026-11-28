@@ -6,7 +6,6 @@ import "package:ente_components/hugeicons.dart";
 import 'package:ente_pure_utils/ente_pure_utils.dart';
 import "package:ente_strings/ente_strings.dart";
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import "package:intl/intl.dart";
 import "package:logging/logging.dart";
 import 'package:toadgallery/core/event_bus.dart';
@@ -21,6 +20,7 @@ import "package:toadgallery/services/sync/large_backup_session_tracker.dart";
 import 'package:toadgallery/services/sync/sync_service.dart';
 import "package:toadgallery/theme/ente_theme.dart";
 import 'package:toadgallery/ui/account/verify_recovery_page.dart';
+import 'package:toadgallery/ui/common/toadgallery_wordmark.dart';
 import 'package:toadgallery/ui/components/home_header_widget.dart';
 import 'package:toadgallery/ui/home/christmas/christmas_lights_banner.dart';
 import 'package:toadgallery/ui/home/christmas/christmas_utils.dart';
@@ -134,15 +134,10 @@ class _StatusBarWidgetState extends State<StatusBarWidget> {
                   },
                   child: const SyncStatusWidget(),
                 )
-              : SvgPicture.asset(
-                  "assets/ente-branding.svg",
-                  height: 15,
-                  colorFilter: ColorFilter.mode(
-                    Theme.of(context).brightness == Brightness.light
-                        ? Colors.black
-                        : Colors.white,
-                    BlendMode.srcIn,
-                  ),
+              : ToadGalleryWordmark(
+                  color: Theme.of(context).brightness == Brightness.light
+                      ? Colors.black
+                      : Colors.white,
                 ),
         ),
         _showErrorBanner

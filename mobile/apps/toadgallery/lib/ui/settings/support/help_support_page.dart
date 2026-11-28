@@ -16,8 +16,9 @@ import "package:url_launcher/url_launcher_string.dart";
 
 class HelpSupportPage extends StatelessWidget {
   static final _logger = Logger("HelpSupportPage");
-  static const _helpUrl = "https://ente.com/help";
-  static const _photosFaqBaseUrl = "https://ente.com/help/photos/faq";
+  static const _helpUrl = "https://github.com/dukeoftoad/toadGALLERY";
+  static const _photosFaqBaseUrl =
+      "https://github.com/dukeoftoad/toadGALLERY/discussions";
   static const _searchAndDiscoveryFaqUrl =
       "$_photosFaqBaseUrl/search-and-discovery";
   static const _backupAndSyncFaqUrl = "$_photosFaqBaseUrl/backup-and-sync";

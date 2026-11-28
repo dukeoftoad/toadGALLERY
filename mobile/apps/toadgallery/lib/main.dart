@@ -512,7 +512,7 @@ Future<void> _init(
       Configuration.instance,
       useLegacyHashFallback: true,
       hasOptedForOfflineMode: isLocalGalleryMode,
-      appLogoAsset: 'assets/ente-branding.svg',
+      appLogoAsset: 'assets/toad-branding.svg',
       appLogoHeight: 18,
     );
     AccountDeletionSettings.instance.init(host: Configuration.instance);
@@ -710,8 +710,10 @@ Future runWithLogs(
       body: function,
       logDirPath: (await getApplicationSupportDirectory()).path + "/logs",
       maxLogFiles: 5,
-      sentryDsn: kDebugMode ? sentryDebugDSN : sentryDSN,
-      tunnel: sentryTunnel,
+      // Upstream diagnostics disabled: no crash reports or logs leave the
+      // device in toadGALLERY builds.
+      sentryDsn: null,
+      tunnel: null,
       sentryInitTimeout: sentryInitTimeout,
       enableInDebugMode: true,
       prefix: prefix,

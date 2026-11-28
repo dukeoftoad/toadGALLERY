@@ -228,7 +228,7 @@ class _AddContactSheetState extends State<AddContactSheet> {
       final key = await _recipientKey(email);
       if (key == null) {
         throw const LegacyError.contactNotOnEnte(
-          message: "Contact not on Ente",
+          message: "Contact not on toadGALLERY",
         );
       }
       await legacy.addContact(

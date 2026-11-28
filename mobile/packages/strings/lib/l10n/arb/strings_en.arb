@@ -356,7 +356,7 @@
   "appearance": "Appearance",
   "appIcon": "App icon",
   "appleId": "Apple ID",
-  "applePhotosUnsupportedResource": "This file could not be saved to Apple Photos. You can still view it in Ente.",
+  "applePhotosUnsupportedResource": "This file could not be saved to Apple Photos. You can still view it in ToadGallery.",
   "@applePhotosUnsupportedResource": {
     "description": "Shown when iOS Photos rejects a file while saving to gallery because the media resource is invalid or unsupported"
   },
@@ -529,7 +529,7 @@
   "backupModeScreenWillDim": "Keep ToadGallery awake to finish your backup.",
   "backupModeSettingsDescription": "Keep the app open to finish your backup",
   "backupModeStart": "Start backup mode",
-  "backupModeStayInEnte": "Stay in Ente. Switching apps pauses your backup.",
+  "backupModeStayInEnte": "Stay in ToadGallery. Switching apps pauses your backup.",
   "backupModeTapToWakeScreen": "Tap to wake the screen",
   "backupOnlyNewPhotos": "Backup only new photos",
   "backupOnlyNewPhotosAllFoldersSelected": "All folders are currently selected for backup.\n\nYou can continue for now, or update selected folders.",
@@ -832,7 +832,7 @@
   "@contactUs": {
     "description": "Button label for contacting Ente support"
   },
-  "contactToManageSubscription": "Please contact us at support@ente.com to manage your {provider} subscription.",
+  "contactToManageSubscription": "Please open an issue at github.com/dukeoftoad/toadGALLERY to manage your {provider} subscription.",
   "@contactToManageSubscription": {
     "placeholders": {
       "provider": {}
@@ -1353,7 +1353,7 @@
     }
   },
   "emailHint": "Enter your email address",
-  "emailNeedsEnteAccountForFamily": "{email} does not have a ToadGallery account.\n\nSend them an invite and add them to your family once they've created an account on Ente.",
+  "emailNeedsEnteAccountForFamily": "{email} does not have a ToadGallery account.\n\nSend them an invite and add them to your family once they've created an account on ToadGallery.",
   "@emailNeedsEnteAccountForFamily": {
     "placeholders": {
       "email": {
@@ -1898,8 +1898,8 @@
   },
   "forgotPasswordPrompt": "Forgot password?",
   "forgotRecoveryKey": "Forgot recovery key?",
-  "free10GB": "10GB free on <bold-green>ente</bold-green> Photos",
-  "freeStorageOffer": "10% off on <bold-green>ente</bold-green> photos",
+  "free10GB": "10GB free on <bold-green>toadGALLERY</bold-green>",
+  "freeStorageOffer": "10% off <bold-green>toadGALLERY</bold-green>",
   "freeStorageOfferDescription": "Use code \"AUTH\" to get 10% off first year",
   "free": "Free",
   "freeTrial": "Free trial",
@@ -3012,7 +3012,7 @@
     "description": "Explains that account deletion affects all Ente apps"
   },
   "oneLineAboutTheIssue": "One line about the issue",
-  "onEnte": "On <branding>ente</branding>",
+  "onEnte": "On <branding>toadGALLERY</branding>",
   "@onEnte": {
     "description": "The text displayed above albums backed up to Ente",
     "type": "text"
@@ -3275,7 +3275,7 @@
   "@pleaseCheckYourInternetConnectionAndTryAgain": {
     "description": "Message asking user to check internet connection"
   },
-  "pleaseContactSupportAndWeWillBeHappyToHelp": "Please contact support@ente.com and we will be happy to help!",
+  "pleaseContactSupportAndWeWillBeHappyToHelp": "Please reach out at github.com/dukeoftoad/toadGALLERY and we will be happy to help!",
   "pleaseContactSupportIfTheProblemPersists": "Please contact support if the problem persists",
   "pleaseEmailUsAt": "Please email us at {toEmail}",
   "@pleaseEmailUsAt": {
@@ -4341,7 +4341,7 @@
     "description": "Subtitle for sending a viewing link to the current photo or video from the file viewer"
   },
   "shareMemory": "Share memory",
-  "shareMyVerificationID": "Here's my verification ID: {verificationID} for ente.com.",
+  "shareMyVerificationID": "Here's my verification ID: {verificationID} for toadGALLERY.",
   "@shareMyVerificationID": {
     "placeholders": {
       "verificationID": {}
@@ -4349,16 +4349,16 @@
   },
   "shareNotSupportedForSharedFiles": "Share is not supported for shared files",
   "shareStorageWith5Members": "Share storage with 5 members",
-  "shareTextConfirmOthersVerificationID": "Hey, can you confirm that this is your ente.com verification ID: {verificationID}",
+  "shareTextConfirmOthersVerificationID": "Hey, can you confirm that this is your toadGALLERY verification ID: {verificationID}",
   "@shareTextConfirmOthersVerificationID": {
     "placeholders": {
       "verificationID": {}
     }
   },
-  "shareTextRecommendUsingEnte": "Download ToadGallery so we can easily share original quality files\n\nhttps://ente.com",
-  "shareTextRecommendUsingEnteForFamily": "Download ToadGallery so I can add you to my family plan\n\nhttps://ente.com",
-  "shareTextRecommendUsingEnteForPhotos": "Download ToadGallery so we can easily share original quality photos and videos\n\nhttps://ente.com",
-  "shareTextReferralInvite": "Get 20 GB free with toadGALLERY! Download the app at https://ente.com/invite and use code {referralCode}.",
+  "shareTextRecommendUsingEnte": "Download ToadGallery so we can easily share original quality files\n\nhttps://github.com/dukeoftoad/toadGALLERY",
+  "shareTextRecommendUsingEnteForFamily": "Download ToadGallery so I can add you to my family plan\n\nhttps://github.com/dukeoftoad/toadGALLERY",
+  "shareTextRecommendUsingEnteForPhotos": "Download ToadGallery so we can easily share original quality photos and videos\n\nhttps://github.com/dukeoftoad/toadGALLERY",
+  "shareTextReferralInvite": "Get 20 GB free with toadGALLERY! Download the app at https://github.com/dukeoftoad/toadGALLERY and use code {referralCode}.",
   "@shareTextReferralInvite": {
     "placeholders": {
       "referralCode": {}
@@ -4430,7 +4430,7 @@
   "@singleFileDeleteFromDevice": {
     "description": "Delete confirmation message for a single item that exists only on the device."
   },
-  "singleFileInBothLocalAndRemote": "This item is available on your device and Ente.",
+  "singleFileInBothLocalAndRemote": "This item is available on your device and ToadGallery.",
   "@singleFileInBothLocalAndRemote": {
     "description": "Delete confirmation message for a single item that exists both on the device and in Ente."
   },
@@ -4450,7 +4450,7 @@
   "socialNotifications": "Likes and comments",
   "socialNotificationsExplanation": "Likes on your photos and comments on albums you are a part of",
   "someoneSharingAlbumsWithYouShouldSeeTheSameId": "Someone sharing albums with you should see the same ID on their device.",
-  "someSelectedFilesBackedUpToEnte": "These items are available on device and Ente.",
+  "someSelectedFilesBackedUpToEnte": "These items are available on device and ToadGallery.",
   "@someSelectedFilesBackedUpToEnte": {
     "description": "Delete confirmation message for selected items that exist both on the device and in Ente."
   },
@@ -4630,7 +4630,7 @@
   "suggestions": "Suggestions",
   "sunrise": "On the horizon",
   "support": "Support",
-  "supportEnte": "Support <bold-green>ente</bold-green>",
+  "supportEnte": "Support <bold-green>toadGALLERY</bold-green>",
   "syncing": "Syncing...",
   "syncProgress": "{completed}/{total} memories preserved",
   "@syncProgress": {

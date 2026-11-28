@@ -98,14 +98,20 @@ class PublicLinkEnabledActionsWidget extends StatelessWidget {
                     data: url,
                     title: collection.displayName,
                     accentColor: const Color(0xFF2F4B3A),
-                    shareFileName: 'ente_qr_${collection.displayName}.png',
+                    shareFileName:
+                        'toadgallery_qr_${collection.displayName}.png',
                     shareText:
-                        'Scan this QR code to view my ${collection.displayName} album on ente',
+                        'Scan this QR code to view my ${collection.displayName} album on toadGALLERY',
                     dialogTitle: context.strings.qrCode,
                     shareButtonText: context.strings.share,
                     logoAssetPath: 'assets/qr_logo.png',
-                    branding: const QrSvgBranding(
-                      assetPath: 'assets/ente-branding.svg',
+                    branding: const QrTextBranding(
+                      text: 'toadGALLERY',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
                     ),
                   );
                 },

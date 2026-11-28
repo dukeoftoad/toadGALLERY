@@ -3,8 +3,7 @@ import "package:ente_components/hugeicons.dart";
 import "package:ente_lock_screen/local_authentication_service.dart";
 import "package:ente_pure_utils/ente_pure_utils.dart";
 import "package:ente_strings/ente_strings.dart";
-import "package:ente_ui/components/settings/app_engagement_section.dart";
-import "package:ente_ui/components/settings/more_from_ente_footer.dart";
+import "package:ente_ui/components/settings/app_version_widget.dart";
 import "package:ente_ui/pages/settings_search_page.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
@@ -13,7 +12,6 @@ import "package:toadgallery/emergency/emergency_page.dart";
 import "package:toadgallery/models/user_details.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/account/user_service.dart";
-import "package:toadgallery/services/review_service.dart";
 import "package:toadgallery/ui/growth/referral_screen.dart";
 import "package:toadgallery/ui/notification/toast.dart";
 import "package:toadgallery/ui/notification/update/change_log_page.dart";
@@ -122,8 +120,6 @@ class _SettingsBody extends StatelessWidget {
               _buildFeaturesAndPlansCard(context),
               const SizedBox(height: 8),
             ],
-            AppEngagementSection(reviewUrl: ReviewService.url),
-            const SizedBox(height: 8),
             _buildMenuItem(
               title: context.strings.helpAndSupport,
               icon: HugeIcons.strokeRoundedHelpCircle,
@@ -143,9 +139,9 @@ class _SettingsBody extends StatelessWidget {
               const SizedBox(height: 8),
               _buildLogoutCard(context),
             ],
-            MoreFromEnteFooter(
-              currentApp: ComponentApp.photos,
-              onVersionTap: () => showChangeLogSheet(context),
+            const SizedBox(height: 32),
+            AppVersionWidget(
+              onTap: () => showChangeLogSheet(context),
             ),
             if (hasLoggedIn &&
                 !isLocalGalleryMode &&

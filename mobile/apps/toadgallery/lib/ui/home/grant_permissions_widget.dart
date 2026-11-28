@@ -7,7 +7,6 @@ import "package:ente_components/hugeicons.dart";
 import 'package:ente_pure_utils/ente_pure_utils.dart';
 import "package:ente_strings/ente_strings.dart";
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import "package:logging/logging.dart";
 import 'package:photo_manager/photo_manager.dart';
 import "package:rive/rive.dart" as rive;
@@ -22,6 +21,7 @@ import "package:toadgallery/services/machine_learning/semantic_search/semantic_s
 import 'package:toadgallery/services/sync/sync_service.dart';
 import "package:toadgallery/theme/ente_theme.dart";
 import "package:toadgallery/ui/account/onboarding_page_scaffold.dart";
+import "package:toadgallery/ui/common/toadgallery_wordmark.dart";
 import "package:toadgallery/ui/common/web_page.dart";
 import "package:toadgallery/ui/components/alert_bottom_sheet.dart";
 import "package:toadgallery/ui/components/buttons/button_widget_v2.dart";
@@ -110,10 +110,9 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
         automaticallyImplyLeading: false,
         toolbarHeight: max(kMinInteractiveDimension, skipLabelHeight),
         centerTitle: true,
-        title: SvgPicture.asset(
-          "packages/ente_components/assets/ente_wordmark.svg",
-          width: _logoWidth,
-          colorFilter: ColorFilter.mode(colorScheme.content, BlendMode.srcIn),
+        title: ToadGalleryWordmark(
+          color: colorScheme.content,
+          fontSize: 14,
         ),
         actions: [_buildSkipAction(context)],
       ),

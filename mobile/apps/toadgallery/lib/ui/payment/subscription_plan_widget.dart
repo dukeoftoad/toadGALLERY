@@ -4,7 +4,6 @@ import "package:ente_strings/ente_strings.dart";
 import 'package:ente_ui/components/subscription/plan_card.dart';
 import 'package:ente_ui/components/subscription/plan_price.dart';
 import 'package:flutter/material.dart';
-import "package:toadgallery/ui/payment/subscription_locker_sheet.dart";
 
 String subscriptionStorageLabel(int storage) {
   final (value, unit) = convertBytesToNumberAndUnit(storage);
@@ -51,9 +50,7 @@ class SubscriptionPlanWidget extends StatelessWidget {
               color: colors.specialWhite,
             )
           : null,
-      onIncludedAllowanceTap: isActive
-          ? () => showSubscriptionLockerSheet(context)
-          : null,
+      onIncludedAllowanceTap: null,
       price: _Price(
         price: price,
         period: period,

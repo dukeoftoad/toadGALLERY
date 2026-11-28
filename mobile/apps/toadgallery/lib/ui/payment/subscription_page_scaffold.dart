@@ -6,7 +6,6 @@ import "package:ente_strings/ente_strings.dart";
 import "package:ente_ui/components/subscription/plan_card.dart";
 import "package:flutter/material.dart";
 import "package:toadgallery/ui/account/onboarding_page_scaffold.dart";
-import "package:toadgallery/ui/payment/subscription_locker_sheet.dart";
 
 class SubscriptionPageScaffold extends StatefulWidget {
   const SubscriptionPageScaffold({
@@ -227,7 +226,6 @@ class _SubscriptionPageScaffoldState extends State<SubscriptionPageScaffold> {
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => showSubscriptionLockerSheet(context),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: kMinInteractiveDimension,

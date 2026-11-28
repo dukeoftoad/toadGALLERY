@@ -142,9 +142,6 @@ class LocalSettings {
 
   final SharedPreferences _prefs;
 
-  // Cached in memory so app-mode reads stay cheap; setAppMode keeps it fresh.
-  AppMode? _cachedAppMode;
-
   // Session-only so the get-started banner waits until the next launch.
   bool localGalleryModeEnabledThisSession = false;
 
@@ -626,7 +623,6 @@ class LocalSettings {
 
   Future<void> setAppMode(AppMode mode) async {
     await _prefs.setInt(_kAppMode, AppMode.localGallery.index);
-    _cachedAppMode = AppMode.localGallery;
   }
 
   bool get showLocalGalleryModeOption =>

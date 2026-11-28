@@ -93,7 +93,6 @@ const kBGProcessingTaskMLSelfStopAndroid = Duration(minutes: 8);
 bool isProcessBg = true;
 bool isIOSBackgroundRefresh = false;
 bool _stopHearBeat = false;
-bool _isSyncInitialized = false;
 bool _isRustInitialized = false;
 Future<void>? _rustInitFuture;
 late final photos_rust_log.LogSinkGuard _photosRustLogSinkGuard;
@@ -349,7 +348,6 @@ Future<void> _runMinimally(
     LocalFileUpdateService.instance.init(prefs);
     await LocalSyncService.instance.init(prefs);
     await SyncService.instance.init(prefs);
-    _isSyncInitialized = true;
 
     await UserService.instance.init();
     SocialNotificationCoordinator.instance.init(prefs);
@@ -553,7 +551,6 @@ Future<void> _init(
     PersonService.init(entityService, MLDataDB.instance, preferences);
     _logger.info("SyncService init $tlog");
     await SyncService.instance.init(preferences);
-    _isSyncInitialized = true;
     _logger.info("SyncService init done $tlog");
     if (!isBackground && flagService.librarySharing) {
       unawaited(librarySharingService.init());

@@ -614,8 +614,6 @@ class SettingsSearchRegistry {
 
   static List<SettingsSearchSuggestion> getSuggestions(BuildContext context) {
     final l10n = context.strings;
-    final hasLoggedIn = Configuration.instance.isLoggedIn();
-    final isLocalGallery = isLocalGalleryMode;
 
     return [
       SettingsSearchSuggestion(

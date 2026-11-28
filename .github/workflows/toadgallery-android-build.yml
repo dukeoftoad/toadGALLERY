@@ -34,8 +34,14 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust
-          cache-directories: |
-            mobile/apps/toadgallery/build/rust_builder
+
+      - name: Cache rust_builder output
+        uses: actions/cache@v4
+        with:
+          path: mobile/apps/toadgallery/build/rust_builder
+          key: rust-builder-${{ runner.os }}-${{ hashFiles('rust/**/Cargo.lock') }}
+          restore-keys: |
+            rust-builder-${{ runner.os }}-
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -68,7 +74,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build release APK (release tags: arm + arm64)
+      - name: "Build release APK (release tags: arm + arm64)"
         if: startsWith(github.ref, 'refs/tags/v')
         working-directory: mobile/apps/toadgallery
         env:
@@ -77,8 +83,8 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
         run: flutter build apk --release --flavor independent --target-platform android-arm,android-arm64
 
-      - name: Build release APK (non-tag: arm64 only)
-        if: "!startsWith(github.ref, 'refs/tags/v')"
+      - name: "Build release APK (non-tag: arm64 only)"
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         working-directory: mobile/apps/toadgallery
         env:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}

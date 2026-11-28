@@ -298,8 +298,6 @@ class _AppBarWidgetState extends State<PeopleAppBar> {
           tooltip: context.strings.share,
           shouldSurfaceExecutionStates: false,
           onTap: () {},
-            shareButtonKey: shareButtonKey,
-          ),
         ),
       );
     }

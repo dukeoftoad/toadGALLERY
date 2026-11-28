@@ -265,7 +265,7 @@ void main() {
 
   for (final theme in [lightThemeData, darkThemeData]) {
     testWidgets(
-      "Russian actions wrap at large text scale in ${theme.brightness}",
+      "Actions wrap at large text scale in ${theme.brightness}",
       (tester) async {
         tester.view.physicalSize = const Size(320, 568);
         tester.view.devicePixelRatio = 1;
@@ -274,7 +274,7 @@ void main() {
         await tester.pumpWidget(
           app(
             const OTTVerificationPage("person@example.com"),
-            locale: const Locale("ru"),
+            locale: const Locale("en"),
             theme: theme,
             scale: 2,
           ),

@@ -295,15 +295,6 @@ class SettingsSearchRegistry {
         isSubPage: true,
         keywords: ["icon", "app icon"],
       ),
-      SettingsSearchItem(
-        title: l10n.language,
-        subtitle: l10n.appearance,
-        sectionPath: l10n.appearance,
-        icon: HugeIcons.strokeRoundedTranslation,
-        routeBuilder: (_) => const AppearanceSettingsPage(),
-        isSubPage: true,
-        keywords: ["language", "locale", "translation"],
-      ),
     ]);
 
     items.add(

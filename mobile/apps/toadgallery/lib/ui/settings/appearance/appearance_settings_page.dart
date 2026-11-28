@@ -61,12 +61,14 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
           },
         ),
         const SizedBox(height: 8),
-        SettingsItem(
-          title: l10n.language,
-          icon: HugeIcons.strokeRoundedTranslation,
-          onTap: () async => _onLanguageTap(context),
-        ),
-        const SizedBox(height: 8),
+        if (appSupportedLocales.length > 1) ...[
+          SettingsItem(
+            title: l10n.language,
+            icon: HugeIcons.strokeRoundedTranslation,
+            onTap: () async => _onLanguageTap(context),
+          ),
+          const SizedBox(height: 8),
+        ],
         SettingsItem(
           title: l10n.gallery,
           icon: HugeIcons.strokeRoundedImage01,

@@ -2,13 +2,7 @@ import "package:flutter/widgets.dart";
 import "package:toadgallery/locale.dart";
 import "package:toadgallery/src/rust/api/rewind_api.dart" as rust;
 import "package:toadgallery/ui/rewind/copy/rewind_city_names.dart";
-import "package:toadgallery/ui/rewind/copy/rewind_copy_de.dart";
 import "package:toadgallery/ui/rewind/copy/rewind_copy_en.dart";
-import "package:toadgallery/ui/rewind/copy/rewind_copy_es.dart";
-import "package:toadgallery/ui/rewind/copy/rewind_copy_fr.dart";
-import "package:toadgallery/ui/rewind/copy/rewind_copy_it.dart";
-import "package:toadgallery/ui/rewind/copy/rewind_copy_nl.dart";
-import "package:toadgallery/ui/rewind/copy/rewind_copy_pt.dart";
 
 typedef RewindLines = ({String you, String me});
 
@@ -42,15 +36,7 @@ abstract class RewindCopy {
 
   static Future<RewindCopy> current() async => forLocale(await getLocale());
 
-  static RewindCopy forLocale(Locale? locale) => switch (locale?.languageCode) {
-    "de" => const GermanRewindCopy(),
-    "es" => const SpanishRewindCopy(),
-    "fr" => const FrenchRewindCopy(),
-    "it" => const ItalianRewindCopy(),
-    "nl" => const DutchRewindCopy(),
-    "pt" => PortugueseRewindCopy(portugal: locale?.countryCode == "PT"),
-    _ => const EnglishRewindCopy(),
-  };
+  static RewindCopy forLocale(Locale? locale) => const EnglishRewindCopy();
 
   String number(int value);
   String photoTally(String number, int count);

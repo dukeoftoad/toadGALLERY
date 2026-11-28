@@ -19,40 +19,15 @@ void main() {
     }
   });
 
-  test('normalizes Portuguese variants', () {
-    expect(_resolve(const Locale('pt')), const Locale('pt', 'BR'));
-    expect(_resolve(const Locale('pt', 'BR')), const Locale('pt', 'BR'));
-    expect(_resolve(const Locale('pt', 'PT')), const Locale('pt', 'PT'));
+  test('falls back to English for unsupported locales', () {
+    expect(_resolve(const Locale('en')), const Locale('en'));
+    expect(_resolve(const Locale('de')), const Locale('en'));
+    expect(_resolve(const Locale('pt')), const Locale('en'));
+    expect(_resolve(const Locale('zh')), const Locale('en'));
   });
 
-  test('normalizes Chinese by script, then region', () {
-    expect(
-      _resolve(
-        const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
-      ),
-      const Locale('zh', 'TW'),
-    );
-    expect(
-      _resolve(
-        const Locale.fromSubtags(
-          languageCode: 'zh',
-          scriptCode: 'Hans',
-          countryCode: 'TW',
-        ),
-      ),
-      const Locale('zh', 'CN'),
-    );
-    expect(_resolve(const Locale('zh', 'HK')), const Locale('zh', 'TW'));
-    expect(_resolve(const Locale('zh', 'MO')), const Locale('zh', 'TW'));
-    expect(_resolve(const Locale('zh', 'TW')), const Locale('zh', 'TW'));
-    expect(_resolve(const Locale('zh', 'CN')), const Locale('zh', 'CN'));
-    expect(_resolve(const Locale('zh', 'SG')), const Locale('zh', 'CN'));
-    expect(_resolve(const Locale('zh')), const Locale('zh', 'CN'));
-    expect(_resolve(const Locale('zh', 'MY')), const Locale('zh', 'CN'));
-  });
-
-  testWidgets('loads common strings for Traditional Chinese', (tester) async {
-    const locale = Locale('zh', 'TW');
+  testWidgets('loads common strings for English', (tester) async {
+    const locale = Locale('en');
     late Locale resolvedLocale;
     late String value;
 

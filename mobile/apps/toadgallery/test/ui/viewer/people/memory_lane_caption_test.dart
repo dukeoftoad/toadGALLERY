@@ -57,8 +57,7 @@ void main() {
     "keeps translated order and whole words through the now handoff",
     (tester) async {
       for (final (language, word, numeric, present, name) in [
-        ("ar", "الآن", "$_name قبل $_time أعوام", "$_time $_name", "Ashil"),
-        ("ja", "今", "$_time年前の$_name", "$_timeの$_name", "アシル"),
+        ("en", "now", "$_name $_time years ago", "$_time $_name", "Ashil"),
       ]) {
         await _pump(
           tester,

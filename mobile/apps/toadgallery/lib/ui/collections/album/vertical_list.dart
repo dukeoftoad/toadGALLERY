@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import "package:flutter/services.dart";
 import 'package:logging/logging.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
-import 'package:toadgallery/core/configuration.dart';
 import "package:toadgallery/core/event_bus.dart";
 import "package:toadgallery/events/create_new_album_event.dart";
 import "package:toadgallery/events/tab_changed_event.dart";

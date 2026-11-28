@@ -51,7 +51,6 @@ import "package:toadgallery/services/memory_home_widget_service.dart";
 import "package:toadgallery/services/memory_share_service.dart";
 import "package:toadgallery/services/notification_service.dart";
 import "package:toadgallery/services/people_home_widget_service.dart";
-import "package:toadgallery/services/sync/diff_fetcher.dart";
 import "package:toadgallery/services/sync/local_sync_service.dart";
 import "package:toadgallery/services/update_service.dart";
 import "package:toadgallery/states/user_details_state.dart";
@@ -79,10 +78,8 @@ import "package:toadgallery/ui/settings_page.dart";
 import "package:toadgallery/ui/social/feed_screen.dart";
 import "package:toadgallery/ui/tabs/albums_tab.dart";
 import "package:toadgallery/ui/viewer/actions/file_viewer.dart";
-import "package:toadgallery/ui/viewer/file/detail_page.dart";
 import "package:toadgallery/ui/viewer/gallery/collection_page.dart";
 import "package:toadgallery/ui/viewer/search_tab/search_tab.dart";
-import "package:toadgallery/utils/collection_util.dart";
 import "package:toadgallery/utils/dialog_util.dart";
 import "package:toadgallery/utils/intent_util.dart";
 
@@ -146,7 +143,6 @@ class _HomeWidgetState extends State<HomeWidget> {
   _christmasBannerEventSubscription;
   late StreamSubscription<AppModeChangedEvent> _appModeChangedEventSubscription;
 
-  final DiffFetcher _diffFetcher = DiffFetcher();
 
   List<int> get _tabIndices => homeTabIndices(showFeed: !isLocalGalleryMode);
 
@@ -611,61 +607,6 @@ class _HomeWidgetState extends State<HomeWidget> {
         ),
       );
     });
-  }
-
-  Future<void> _initDeepLinkSubscriptionForPublicAlbums() async {
-    final appLinks = AppLinks();
-
-    try {
-      final initialUri = await appLinks.getInitialLink();
-      if (initialUri != null) {
-        if (_isPublicAlbumDeepLink(initialUri)) {
-          await _handlePublicAlbumLink(initialUri, "appLinks.getInitialLink");
-        } else {
-          _logger.info(
-            "Ignoring deep link: ${baseUrlForLogging(initialUri.toString())}",
-          );
-        }
-      } else {
-        _logger.info(
-          "No initial link received in public album link subscription.",
-        );
-      }
-    } catch (e) {
-      _logger.severe("Error while getting initial public album deep link: $e");
-    }
-
-    _publicAlbumLinkSubscription = appLinks.uriLinkStream.listen(
-      (Uri? uri) {
-        if (uri != null) {
-          if (_isPublicAlbumDeepLink(uri)) {
-            _handlePublicAlbumLink(uri, "appLinks.uriLinkStream");
-          } else {
-            _logger.info(
-              "Ignoring deep link: ${baseUrlForLogging(uri.toString())}",
-            );
-          }
-        } else {
-          _logger.info("No link received in public album link subscription.");
-        }
-      },
-      onError: (err) {
-        _logger.severe("Error while getting public album deep link: $err");
-      },
-    );
-  }
-
-  bool _isPublicAlbumDeepLink(Uri uri) {
-    if (!_isPublicAlbumHost(uri.host)) {
-      return false;
-    }
-    if (Platform.isIOS) {
-      return uri.scheme == "https";
-    }
-    if (Platform.isAndroid) {
-      return uri.scheme == "ente" || uri.scheme == "https";
-    }
-    return false;
   }
 
   bool _isPublicAlbumUrl(String url) {

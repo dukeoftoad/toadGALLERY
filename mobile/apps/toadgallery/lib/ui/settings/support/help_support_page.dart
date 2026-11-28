@@ -10,6 +10,7 @@ import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/ui/common/web_page.dart";
 import "package:toadgallery/ui/notification/toast.dart";
 import "package:toadgallery/ui/settings/support/report_issue_page.dart";
+import "package:toadgallery/utils/email_util.dart";
 import "package:url_launcher/url_launcher_string.dart";
 
 class HelpSupportPage extends StatelessWidget {

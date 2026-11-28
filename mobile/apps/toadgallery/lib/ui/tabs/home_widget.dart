@@ -1,10 +1,7 @@
 import "dart:async";
-import "dart:convert";
 import "dart:io";
 
 import "package:app_links/app_links.dart";
-import "package:ente_crypto/ente_crypto.dart";
-import "package:ente_pure_utils/ente_pure_utils.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
@@ -13,7 +10,6 @@ import "package:flutter_local_notifications/flutter_local_notifications.dart";
 import "package:logging/logging.dart";
 import "package:media_extension/media_extension_action_types.dart";
 import "package:move_to_background/move_to_background.dart";
-import "package:package_info_plus/package_info_plus.dart";
 import "package:receive_sharing_intent/receive_sharing_intent.dart";
 import "package:toadgallery/core/configuration.dart";
 import "package:toadgallery/core/event_bus.dart";
@@ -31,10 +27,7 @@ import "package:toadgallery/events/sync_status_update_event.dart";
 import "package:toadgallery/events/tab_changed_event.dart";
 import "package:toadgallery/events/trigger_logout_event.dart";
 import "package:toadgallery/events/user_logged_out_event.dart";
-import "package:toadgallery/models/collection/collection.dart";
 import "package:toadgallery/models/collection/collection_items.dart";
-import "package:toadgallery/models/file/file.dart";
-import "package:toadgallery/models/gallery_type.dart";
 import "package:toadgallery/models/home_tab.dart";
 import "package:toadgallery/models/search/index_of_indexed_stack.dart";
 import "package:toadgallery/models/selected_albums.dart";
@@ -355,7 +348,6 @@ class _HomeWidgetState extends State<HomeWidget> {
     });
   }
 
-  final Map<Uri, (bool, int)> _linkedPublicAlbums = {};
   bool get _isGuestViewActive =>
       AppNavigationService.instance.isGuestViewActive;
 

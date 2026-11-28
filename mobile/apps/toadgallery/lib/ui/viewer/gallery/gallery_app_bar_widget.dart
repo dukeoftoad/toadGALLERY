@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import "package:local_auth/local_auth.dart";
 import 'package:logging/logging.dart';
 import 'package:toadgallery/core/configuration.dart';
+import "package:toadgallery/core/constants.dart";
 import 'package:toadgallery/core/event_bus.dart';
 import "package:toadgallery/db/device_files_db.dart";
 import "package:toadgallery/db/files_db.dart";
@@ -56,6 +57,7 @@ import "package:toadgallery/ui/viewer/location/edit_location_sheet.dart";
 import 'package:toadgallery/utils/dialog_util.dart';
 import "package:toadgallery/utils/file_sort_util.dart";
 import 'package:toadgallery/utils/magic_util.dart';
+
 
 class GalleryAppBarWidget extends StatefulWidget {
   static const double toolbarHeight = kToolbarHeight;

@@ -13,14 +13,16 @@ import 'package:toadgallery/services/collections_service.dart';
 import "package:toadgallery/services/contacts/contact_identity_resolver.dart";
 import "package:toadgallery/services/legacy.dart" as legacy;
 import 'package:toadgallery/theme/ente_theme.dart';
+import 'package:toadgallery/ui/common/user_avatar_widget.dart';
 import "package:toadgallery/ui/common/user_dialogs.dart";
 import "package:toadgallery/ui/components/alert_bottom_sheet.dart";
 import "package:toadgallery/ui/components/base_bottom_sheet.dart";
 import "package:toadgallery/ui/components/buttons/button_widget_v2.dart";
 import "package:toadgallery/ui/components/menu_item_widget/menu_item_widget_new.dart";
 import "package:toadgallery/ui/components/text_input_widget_v2.dart";
-import 'package:toadgallery/ui/common/user_avatar_widget.dart';
 import "package:toadgallery/utils/email_util.dart";
+
+
 
 Future<bool?> showAddContactSheet(
   BuildContext context, {

@@ -1,9 +1,8 @@
 name: ToadGallery iOS Build
 
+# Manual-only: iOS signing is not configured in this repo, so tag builds
+# would always fail. Run by hand when iOS distribution is actually needed.
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
 
 permissions:

@@ -3,6 +3,7 @@ import 'package:toadgallery/ente_theme_data.dart';
 import 'package:toadgallery/theme/colors.dart';
 import 'package:toadgallery/theme/effects.dart';
 import 'package:toadgallery/theme/text_style.dart';
+import 'package:toadgallery/theme/toad_themes.dart';
 
 class EnteTheme {
   final EnteTextTheme textTheme;
@@ -44,9 +45,18 @@ EnteColorScheme getEnteColorScheme(
   BuildContext context, {
   bool inverse = false,
 }) {
+  final theme = Theme.of(context);
+  final ext = theme.extension<ToadColorSchemeExtension>();
+  if (ext != null) {
+    final isDark = theme.brightness == Brightness.dark;
+    if (inverse) {
+      return isDark ? ext.light : ext.dark;
+    }
+    return isDark ? ext.dark : ext.light;
+  }
   return inverse
-      ? Theme.of(context).colorScheme.inverseEnteTheme.colorScheme
-      : Theme.of(context).colorScheme.enteTheme.colorScheme;
+      ? theme.colorScheme.inverseEnteTheme.colorScheme
+      : theme.colorScheme.enteTheme.colorScheme;
 }
 
 EnteTextTheme getEnteTextTheme(BuildContext context, {bool inverse = false}) {

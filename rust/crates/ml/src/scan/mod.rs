@@ -33,11 +33,11 @@ use std::path::PathBuf;
 
 use ente_assets::download::CancellationToken;
 use ente_assets::{Asset, AssetFile, AssetStore};
+use crate::assets::model_asset_url;
 
 pub const SEGMENTATION_MODEL_SHA256: &str =
     "5ddcb87c70cb7674189e6fc148e84a490ca65b282276534210255a777d48a808";
 
-const SEGMENTATION_MODEL_URL: &str = "https://models.ente.com/document_segmentation_opt.onnx";
 const SEGMENTATION_MODEL_FILE: &str = "document_segmentation_opt.onnx";
 
 fn segmentation_model_asset() -> Result<Asset, ScanError> {
@@ -45,7 +45,7 @@ fn segmentation_model_asset() -> Result<Asset, ScanError> {
         vec!["models".to_string(), "document_segmentation".to_string()],
         AssetFile {
             name: SEGMENTATION_MODEL_FILE.to_string(),
-            url: SEGMENTATION_MODEL_URL.to_string(),
+            url: model_asset_url(SEGMENTATION_MODEL_FILE),
             size: 5_085_426,
             sha256: SEGMENTATION_MODEL_SHA256.to_string(),
         },
@@ -58,7 +58,10 @@ pub async fn ensure_segmentation_model(store: &AssetStore) -> Result<PathBuf, Sc
     if store.is_downloaded(&asset) {
         log::info!("segmentation model: using cached copy");
     } else {
-        log::info!("segmentation model: downloading from {SEGMENTATION_MODEL_URL}");
+        log::info!(
+            "segmentation model: downloading from {}",
+            model_asset_url(SEGMENTATION_MODEL_FILE)
+        );
         let start = std::time::Instant::now();
         store
             .download(

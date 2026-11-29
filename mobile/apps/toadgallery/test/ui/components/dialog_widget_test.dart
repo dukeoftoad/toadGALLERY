@@ -1,6 +1,7 @@
 import "package:ente_components/ente_components.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:toadgallery/ente_theme_data.dart";
 import "package:toadgallery/models/button_result.dart";
@@ -60,12 +61,22 @@ void main() {
       expect(find.text("Contact us"), findsOneWidget);
       expect(find.byType(BottomSheetComponent), findsOneWidget);
 
+      MethodCall? launchedCall;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel("plugins.flutter.io/url_launcher"), (call) async {
+          launchedCall = call;
+          return true;
+        },
+      );
+
       await tester.tap(find.text("Contact us"));
       await tester.pumpAndSettle();
 
-      expect(find.text("Report a bug"), findsWidgets);
-      expect(find.text("View logs"), findsOneWidget);
-      expect(find.text("Export logs"), findsOneWidget);
+      expect(launchedCall, isNotNull);
+      expect(
+        (launchedCall!.arguments as Map)["url"],
+        "https://github.com/dukeoftoad/toadGALLERY/issues",
+      );
     });
   });
 

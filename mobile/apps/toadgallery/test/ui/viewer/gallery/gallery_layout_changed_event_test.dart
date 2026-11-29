@@ -194,15 +194,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   });
 
-  testWidgets("the gallery sheet toggle is reachable in landscape", (
+  testWidgets("the gallery sheet controls are reachable in landscape", (
     tester,
   ) async {
+    // The hide-shared-items toggle no longer exists in the sheet (the
+    // local-only gallery never shows shared items), so this guards the
+    // landscape reachability of the remaining layout controls instead.
     tester.view.physicalSize = const Size(640, 360);
     tester.view.devicePixelRatio = 1;
     tester.view.padding = const FakeViewPadding(bottom: 24);
     tester.view.viewPadding = const FakeViewPadding(bottom: 24);
     addTearDown(tester.view.reset);
-    await localSettings.setHideSharedItemsFromHomeGallery(false);
+    await localSettings.setPhotoGridSize(4);
     await tester.pumpWidget(
       MaterialApp(
         theme: lightThemeData.copyWith(platform: TargetPlatform.iOS),
@@ -223,17 +226,17 @@ void main() {
     );
     await tester.tap(find.text("Open"));
     await tester.pumpAndSettle();
-    final toggle = find.byType(ToggleSwitchComponent);
-    await tester.ensureVisible(toggle);
+    final stepper = find.byKey(const ValueKey("more-photos-per-row"));
+    await tester.ensureVisible(stepper);
     await tester.pumpAndSettle();
-    expect(tester.getRect(toggle).bottom, lessThanOrEqualTo(336));
-    await tester.tap(toggle);
+    expect(tester.getRect(stepper).bottom, lessThanOrEqualTo(336));
+    await tester.tap(stepper);
     await tester.pumpAndSettle();
-    expect(localSettings.hideSharedItemsFromHomeGallery, isTrue);
+    expect(localSettings.getPhotoGridSize(), 5);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
-    await localSettings.setHideSharedItemsFromHomeGallery(false);
+    await localSettings.setPhotoGridSize(4);
   });
 
   testWidgets(

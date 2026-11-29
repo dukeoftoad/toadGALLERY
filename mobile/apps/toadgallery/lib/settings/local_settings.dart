@@ -295,7 +295,7 @@ class LocalSettings {
       );
       await _prefs.remove(kPhotoGridSize);
     } else if (!_prefs.containsKey(kPhotoGridSize) &&
-        (isAppModeSet ||
+        (_prefs.containsKey(_kAppMode) ||
             _prefs.containsKey(Configuration.userIDKey) ||
             _prefs.containsKey(kGalleryGroupType))) {
       await _prefs.setInt(kPhotoGridSize, 4);

@@ -58,7 +58,7 @@ class _DeleteCommentConfirmationSheet extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 8),
                     child: Center(
                       child: Image.asset(
-                        "assets/ducky_garbage_bin_opened.png",
+                        "assets/toad_mascot.png",
                         height: 180,
                       ),
                     ),

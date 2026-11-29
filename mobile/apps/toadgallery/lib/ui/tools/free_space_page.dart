@@ -68,7 +68,7 @@ class _FreeSpacePageState extends State<FreeSpacePage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset("assets/on_ente.png", width: 260, fit: BoxFit.contain),
+            Image.asset("assets/toad_mascot.png", width: 260, fit: BoxFit.contain),
             const SizedBox(height: 42),
             Text(
               l10n.reclaimSpace(sizeInMBorGB: formattedSize),

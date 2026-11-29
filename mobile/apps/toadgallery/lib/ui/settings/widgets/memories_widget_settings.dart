@@ -118,7 +118,7 @@ class _MemoriesWidgetSettingsState extends State<MemoriesWidgetSettings> {
                       height: MediaQuery.sizeOf(context).height * 0.5 - 200,
                     ),
                     Image.asset(
-                      "assets/memories-widget-static.png",
+                      "assets/toad_icon.png",
                       height: 160,
                     ),
                   ],

@@ -714,8 +714,8 @@ class EnglishRewindCopy extends RewindCopy {
   String get alreadySaved => "Already saved";
 
   @override
-  String get backingUp => "Backing up to Ente";
+  String get backingUp => "Finishing your rewind";
 
   @override
-  String get savedAndBackingUp => "Saved to your gallery, backing up to Ente";
+  String get savedAndBackingUp => "Saved to your gallery, finishing your rewind";
 }

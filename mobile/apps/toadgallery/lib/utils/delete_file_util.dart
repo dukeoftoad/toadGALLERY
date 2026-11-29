@@ -831,7 +831,7 @@ Future<void> showMediaManagementHintSheet(BuildContext context) async {
     builder: (sheetContext) => BottomSheetComponent(
       title: l10n.mediaManagementHintTitle,
       message: l10n.mediaManagementHintMessage,
-      illustration: Image.asset("assets/ducky_smart_feature.png"),
+      illustration: Image.asset("assets/toad_icon.png"),
       closeTooltip: l10n.close,
       closeResult: true,
       actions: [

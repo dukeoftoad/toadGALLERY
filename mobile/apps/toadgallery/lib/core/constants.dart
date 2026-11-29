@@ -29,7 +29,8 @@ const mediaManagementHintDeleteAttemptThreshold = 3;
 
 const dragSensitivity = 8;
 
-const supportEmail = 'support@ente.com';
+// toadGALLERY has no monitored support inbox; route to GitHub instead.
+const supportEmail = 'https://github.com/dukeoftoad/toadGALLERY/issues';
 
 const multipartPartSize = 20 * 1024 * 1024;
 

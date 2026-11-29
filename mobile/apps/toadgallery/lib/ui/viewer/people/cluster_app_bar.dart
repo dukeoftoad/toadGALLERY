@@ -217,24 +217,22 @@ class _AppBarWidgetState extends State<ClusterAppBar> {
             size: IconSizes.small,
           ),
         ),
-      if (!isLocalGalleryMode && hasAccount) ...[
-        EntePopupMenuOption(
-          value: ClusterPopupAction.ignore,
-          label: context.strings.ignorePerson,
-          leadingWidget: const HugeIcon(
-            icon: HugeIcons.strokeRoundedUserBlock01,
-            size: IconSizes.small,
-          ),
+      EntePopupMenuOption(
+        value: ClusterPopupAction.ignore,
+        label: context.strings.ignorePerson,
+        leadingWidget: const HugeIcon(
+          icon: HugeIcons.strokeRoundedUserBlock01,
+          size: IconSizes.small,
         ),
-        EntePopupMenuOption(
-          value: ClusterPopupAction.breakupCluster,
-          label: context.strings.mixedGrouping,
-          leadingWidget: const HugeIcon(
-            icon: HugeIcons.strokeRoundedUserMultiple,
-            size: IconSizes.small,
-          ),
+      ),
+      EntePopupMenuOption(
+        value: ClusterPopupAction.breakupCluster,
+        label: context.strings.mixedGrouping,
+        leadingWidget: const HugeIcon(
+          icon: HugeIcons.strokeRoundedUserMultiple,
+          size: IconSizes.small,
         ),
-      ],
+      ),
     ];
     if (items.isEmpty) return actions;
 

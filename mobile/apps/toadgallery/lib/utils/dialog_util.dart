@@ -19,7 +19,7 @@ import 'package:toadgallery/ui/components/buttons/button_widget.dart';
 import "package:toadgallery/ui/components/buttons/button_widget_v2.dart";
 import 'package:toadgallery/ui/components/dialog_widget.dart';
 import 'package:toadgallery/ui/components/models/button_type.dart';
-import "package:toadgallery/utils/email_util.dart";
+import "package:url_launcher/url_launcher.dart";
 
 Future<ButtonResult?> showInfoDialog(
   BuildContext context, {
@@ -200,11 +200,9 @@ Future<ButtonResult?> showGenericErrorDialog({
         labelText: context.strings.contactSupport,
         buttonAction: ButtonAction.second,
         onTap: () async {
-          await sendLogs(
-            context,
-            context.strings.contactSupport,
-            "support@ente.com",
-            postShare: () {},
+          await launchUrl(
+            Uri.parse(supportEmail),
+            mode: LaunchMode.externalApplication,
           );
         },
       ),
@@ -229,12 +227,9 @@ Future<ButtonResult?> showDownloadDecryptionFailedDialog({
         buttonAction: ButtonAction.first,
         isInAlert: true,
         onTap: () async {
-          await sendLogs(
-            context,
-            title,
-            supportEmail,
-            subject: title,
-            postShare: () {},
+          await launchUrl(
+            Uri.parse(supportEmail),
+            mode: LaunchMode.externalApplication,
           );
         },
       ),
@@ -261,11 +256,9 @@ Future<void> showGenericErrorBottomSheet({
         buttonType: ButtonTypeV2.secondary,
         labelText: context.strings.contactSupport,
         onTap: () async {
-          await sendLogs(
-            context,
-            context.strings.contactSupport,
-            "support@ente.com",
-            postShare: () {},
+          await launchUrl(
+            Uri.parse(supportEmail),
+            mode: LaunchMode.externalApplication,
           );
         },
       ),

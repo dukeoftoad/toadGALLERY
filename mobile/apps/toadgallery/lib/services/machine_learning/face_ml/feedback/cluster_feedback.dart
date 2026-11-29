@@ -48,7 +48,12 @@ class ClusterFeedbackService<T> {
   static const int _allPeopleSuggestionVectorResultCount = 120;
 
   ClusterFeedbackService._privateConstructor();
-  late final mlDataDB = MLDataDB.instance;
+  IMLDataDB<int> get mlDataDB => isLocalGalleryMode
+      ? MLDataDB.localGalleryInstance
+      : MLDataDB.instance;
+  FaceClustering get _faceClustering => isLocalGalleryMode
+      ? FaceClustering.localGalleryInstance
+      : FaceClustering.instance;
   // Person suggestions belong to the Ente account, not the local gallery.
   IMLDataDB<int> get _mlDataDBForCentroidVectorDb => MLDataDB.instance;
   ClusterCentroidVectorDB get _clusterCentroidVectorDB =>
@@ -205,7 +210,7 @@ class ClusterFeedbackService<T> {
       final fileIDToCreationTime = await FilesDB.instance
           .getFileIDToCreationTime();
 
-      final newFaceIdToClusterID = await FaceClustering.instance.reclusterFaces(
+      final newFaceIdToClusterID = await _faceClustering.reclusterFaces(
         faceIDs,
         fileIDToCreationTime: fileIDToCreationTime,
         distanceThreshold: 0.20,
@@ -286,7 +291,7 @@ class ClusterFeedbackService<T> {
       final fileIDToCreationTime = await FilesDB.instance
           .getFileIDToCreationTime();
 
-      final newFaceIdToClusterID = await FaceClustering.instance.reclusterFaces(
+      final newFaceIdToClusterID = await _faceClustering.reclusterFaces(
         faceIDs,
         fileIDToCreationTime: fileIDToCreationTime,
         distanceThreshold: 0.20,
@@ -1214,7 +1219,7 @@ class ClusterFeedbackService<T> {
     final faceIDs = await mlDataDB.getFaceIDsForCluster(clusterID);
     final fileIDToCreationTime = await FilesDB.instance
         .getFileIDToCreationTime();
-    final newFaceIdToClusterID = await FaceClustering.instance.reclusterFaces(
+    final newFaceIdToClusterID = await _faceClustering.reclusterFaces(
       faceIDs.toList(),
       fileIDToCreationTime: fileIDToCreationTime,
       distanceThreshold: 0.22,

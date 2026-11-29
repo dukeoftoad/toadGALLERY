@@ -23,7 +23,7 @@ class EmptyAlbumState extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset("assets/albums-widget-static.png", height: 160),
+              Image.asset("assets/toad_icon.png", height: 160),
               const SizedBox(height: 16),
               Text(
                 context.strings.startWithAddingPhotosOrFamiliarFaces,

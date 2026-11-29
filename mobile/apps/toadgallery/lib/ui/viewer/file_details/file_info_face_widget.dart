@@ -85,7 +85,7 @@ class _FileInfoFaceWidgetState extends State<FileInfoFaceWidget> {
                   : isEditMode
                   ? hasPerson
                         ? _onMinusIconTap
-                        : (isLocalGalleryMode ? null : _onPlusIconTap)
+                        : _onPlusIconTap
                   : _routeToPersonOrClusterPage,
               onLongPress: isEditMode && !isSelectionMode && !hasPerson
                   ? widget.onLongPressSelected
@@ -265,13 +265,9 @@ class _FileInfoFaceWidgetState extends State<FileInfoFaceWidget> {
           builder: (context) => ClusterPage(
             clusterFiles,
             clusterID: clusterID,
-            showNamingBanner: !isLocalGalleryMode,
           ),
         ),
       );
-      return;
-    }
-    if (isLocalGalleryMode) {
       return;
     }
     if (widget.face.score <= kMinimumQualityFaceScore) {

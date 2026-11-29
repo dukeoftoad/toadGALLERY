@@ -11,7 +11,9 @@ import "package:package_info_plus/package_info_plus.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:toadgallery/core/configuration.dart";
 import "package:toadgallery/core/error-reporting/super_logging.dart";
+import "package:toadgallery/core/event_bus.dart";
 import "package:toadgallery/ente_theme_data.dart";
+import "package:toadgallery/events/user_details_changed_event.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/account/user_service.dart";
 import "package:toadgallery/ui/settings/security/security_settings_page.dart";
@@ -74,145 +76,88 @@ void main() {
     await preferences.setBool(UserService.keyHasEnabledTwoFactor, true);
   });
 
-  void respondWithProfile(Map<String, Object> profile) {
-    final (options, handler) = requests.last;
-    handler.resolve(
-      Response(
-        requestOptions: options,
-        data: {
-          "email": email,
-          "usage": 0,
-          "subscription": {
-            "productID": "free",
-            "storage": 0,
-            "originalTransactionID": "",
-            "paymentProvider": "",
-            "expiryTime": 0,
-            "price": "",
-            "period": "",
-          },
-          "profileData": profile,
-        },
-      ),
-    );
-  }
+  testWidgets(
+    "local-only security page hides the two-factor row and does not fetch it",
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: lightThemeData,
+          localizationsDelegates: StringsLocalizations.localizationsDelegates,
+          supportedLocales: StringsLocalizations.supportedLocales,
+          home: const SecuritySettingsPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-  testWidgets("2FA shows the cached status until a refresh confirms it", (
-    tester,
-  ) async {
-    final userService = UserService.instance;
+      final context = tester.element(find.byType(SecuritySettingsPage));
+      // Even with a configured account and a cached two-factor flag, the
+      // account security section is not part of the local-only gallery.
+      expect(UserService.instance.hasEnabledTwoFactor(), isTrue);
+      expect(
+        find.widgetWithText(SettingsItem, context.strings.twofactor),
+        findsNothing,
+      );
+      expect(
+        find.widgetWithText(
+          SettingsItem,
+          context.strings.emailVerificationToggle,
+        ),
+        findsNothing,
+      );
+      expect(
+        find.widgetWithText(SettingsItem, context.strings.passkey),
+        findsNothing,
+      );
+      expect(
+        find.widgetWithText(SettingsItem, context.strings.activeSessions),
+        findsNothing,
+      );
+      expect(
+        find.widgetWithText(SettingsItem, context.strings.appLock),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(SettingsItem, context.strings.crashReporting),
+        findsOneWidget,
+      );
+      // No two-factor status is fetched from the server.
+      expect(requests, isEmpty);
+    },
+  );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: lightThemeData,
-        localizationsDelegates: StringsLocalizations.localizationsDelegates,
-        supportedLocales: StringsLocalizations.supportedLocales,
-        home: const SecuritySettingsPage(),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 1));
+  testWidgets(
+    "outside user details changes do not trigger a two-factor refetch",
+    (tester) async {
+      final userService = UserService.instance;
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.remove(UserService.keyHasEnabledTwoFactor);
 
-    final context = tester.element(find.byType(SecuritySettingsPage));
-    final row = find.widgetWithText(SettingsItem, context.strings.twofactor);
-    final toggle = find.descendant(
-      of: row,
-      matching: find.byType(ToggleSwitchComponent),
-    );
-    final loading = find.descendant(
-      of: row,
-      matching: find.byType(LoadingComponent),
-    );
-    final retry = find.byTooltip(context.strings.retry);
-    expect(loading, findsNothing);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).selected, isTrue);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).onChanged, isNull);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: lightThemeData,
+          localizationsDelegates: StringsLocalizations.localizationsDelegates,
+          supportedLocales: StringsLocalizations.supportedLocales,
+          home: const SecuritySettingsPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    final (options, handler) = requests.single;
-    handler.reject(DioException(requestOptions: options));
-    await tester.pumpAndSettle();
-    expect(retry, findsOneWidget);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).onChanged, isNull);
+      final context = tester.element(find.byType(SecuritySettingsPage));
+      final row = find.widgetWithText(SettingsItem, context.strings.twofactor);
+      expect(row, findsNothing);
+      expect(requests, isEmpty);
 
-    await tester.tap(retry);
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(retry, findsNothing);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).onChanged, isNull);
-    respondWithProfile({});
-    await tester.pumpAndSettle();
-    expect(retry, findsOneWidget);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).selected, isTrue);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).onChanged, isNull);
-    expect(userService.hasEnabledTwoFactor(), isTrue);
-
-    await tester.tap(retry);
-    await tester.pump(const Duration(milliseconds: 1));
-    respondWithProfile({"isTwoFactorEnabled": false});
-    await tester.pumpAndSettle();
-    expect(retry, findsNothing);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).selected, isFalse);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).onChanged, isNotNull);
-    expect(userService.hasEnabledTwoFactor(), isFalse);
-    expect(requests.map((request) => request.$1.path), [
-      "/users/details/v2",
-      "/users/details/v2",
-      "/users/details/v2",
-    ]);
-  });
-
-  testWidgets("2FA without a cached status refetches after an outside change", (
-    tester,
-  ) async {
-    final userService = UserService.instance;
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.remove(UserService.keyHasEnabledTwoFactor);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: lightThemeData,
-        localizationsDelegates: StringsLocalizations.localizationsDelegates,
-        supportedLocales: StringsLocalizations.supportedLocales,
-        home: const SecuritySettingsPage(),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 1));
-
-    final context = tester.element(find.byType(SecuritySettingsPage));
-    final row = find.widgetWithText(SettingsItem, context.strings.twofactor);
-    final toggle = find.descendant(
-      of: row,
-      matching: find.byType(ToggleSwitchComponent),
-    );
-    final loading = find.descendant(
-      of: row,
-      matching: find.byType(LoadingComponent),
-    );
-    final retry = find.byTooltip(context.strings.retry);
-    expect(loading, findsOneWidget);
-    expect(toggle, findsNothing);
-
-    final (options, handler) = requests.single;
-    handler.reject(DioException(requestOptions: options));
-    await tester.pumpAndSettle();
-    expect(retry, findsOneWidget);
-    expect(loading, findsNothing);
-    expect(toggle, findsNothing);
-
-    userService.getUserDetailsV2().ignore();
-    await tester.pump(const Duration(milliseconds: 1));
-    respondWithProfile({"isTwoFactorEnabled": false});
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(retry, findsNothing);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).selected, isFalse);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).onChanged, isNull);
-
-    respondWithProfile({"isTwoFactorEnabled": false});
-    await tester.pumpAndSettle();
-    expect(tester.widget<ToggleSwitchComponent>(toggle).selected, isFalse);
-    expect(tester.widget<ToggleSwitchComponent>(toggle).onChanged, isNotNull);
-    expect(requests.map((request) => request.$1.path), [
-      "/users/details/v2",
-      "/users/details/v2",
-      "/users/details/v2",
-    ]);
-  });
+      // The page listens for user detail changes, but without the account
+      // security section it neither fetches nor renders a two-factor status.
+      Bus.instance.fire(UserDetailsChangedEvent());
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+      expect(
+        find.widgetWithText(SettingsItem, context.strings.appLock),
+        findsOneWidget,
+      );
+      expect(userService.hasEnabledTwoFactor(), isNull);
+      expect(requests, isEmpty);
+    },
+  );
 }

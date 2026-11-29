@@ -7,7 +7,6 @@ import "package:dio/dio.dart";
 import "package:ente_components/ente_components.dart";
 import "package:ente_pure_utils/ente_pure_utils.dart";
 import "package:ente_strings/ente_strings.dart";
-import "package:ente_ui/components/loading_widget.dart";
 import "package:figma_squircle/figma_squircle.dart";
 import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
@@ -22,12 +21,10 @@ import "package:toadgallery/core/configuration.dart";
 import "package:toadgallery/core/constants.dart";
 import "package:toadgallery/core/event_bus.dart";
 import "package:toadgallery/db/files_db.dart";
-import "package:toadgallery/db/ml/db.dart";
 import "package:toadgallery/ente_theme_data.dart";
 import "package:toadgallery/events/collection_meta_event.dart";
 import "package:toadgallery/events/collection_updated_event.dart";
 import "package:toadgallery/events/files_updated_event.dart";
-import "package:toadgallery/gateways/entity/models/type.dart";
 import "package:toadgallery/models/api/collection/user.dart";
 import "package:toadgallery/models/collection/collection.dart";
 import "package:toadgallery/models/collection/collection_items.dart";
@@ -35,26 +32,17 @@ import "package:toadgallery/models/file/file.dart";
 import "package:toadgallery/models/file/file_type.dart";
 import "package:toadgallery/models/gallery_type.dart";
 import "package:toadgallery/models/ignored_file.dart";
-import "package:toadgallery/models/local_entity_data.dart";
 import "package:toadgallery/models/metadata/collection_magic.dart";
 import "package:toadgallery/models/metadata/common_keys.dart";
-import "package:toadgallery/models/ml/face/detection.dart";
-import "package:toadgallery/models/ml/face/face_with_embedding.dart";
-import "package:toadgallery/models/ml/face/person.dart";
-import "package:toadgallery/models/search/hierarchical/camera_filter.dart";
-import "package:toadgallery/models/search/hierarchical/face_filter.dart";
 import "package:toadgallery/models/search/hierarchical/magic_filter.dart";
 import "package:toadgallery/models/selected_files.dart";
 import "package:toadgallery/module/download/thumbnail.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/app_navigation_service.dart";
 import "package:toadgallery/services/collections_service.dart";
-import "package:toadgallery/services/entity_service.dart";
 import "package:toadgallery/services/favorites_service.dart";
 import "package:toadgallery/services/ignored_files_service.dart";
-import "package:toadgallery/services/machine_learning/face_ml/person/person_service.dart";
 import "package:toadgallery/settings/local_settings.dart";
-import "package:toadgallery/src/rust/frb_generated.dart";
 import "package:toadgallery/ui/collections/album/row_item.dart";
 import "package:toadgallery/ui/collections/collection_list_page.dart";
 import "package:toadgallery/ui/components/bottom_action_bar/action_bar_widget.dart";
@@ -72,12 +60,7 @@ import "package:toadgallery/ui/viewer/gallery/gallery_app_bar_widget.dart";
 import "package:toadgallery/ui/viewer/gallery/hooks/edit_album_details_sheet.dart";
 import "package:toadgallery/ui/viewer/gallery/state/gallery_boundaries_provider.dart";
 import "package:toadgallery/ui/viewer/gallery/state/gallery_files_inherited_widget.dart";
-import "package:toadgallery/ui/viewer/gallery/state/inherited_search_filter_data.dart";
-import "package:toadgallery/ui/viewer/gallery/state/search_filter_data_provider.dart";
-import "package:toadgallery/ui/viewer/hierarchical_search/app_bar_filter_chips.dart";
-import "package:toadgallery/ui/viewer/people/person_face_widget.dart";
 import "package:toadgallery/ui/viewer/search/result/magic_result_screen.dart";
-import "package:toadgallery/utils/face/face_thumbnail_cache.dart";
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -151,10 +134,9 @@ void main() {
   testWidgets("picker search preserves its query on Back and animates tabs", (
     tester,
   ) async {
-    final album = _collection()..setName("Cat photos");
-    final albums = CollectionsService.instance.collectionIDToCollections;
-    albums[album.id] = album;
-    addTearDown(() => albums.remove(album.id));
+    // The local-only picker searches device media only: cloud album
+    // suggestions are never rendered, so this covers the surviving
+    // search-field behavior (query preservation and tab reveal).
     await mountPicker(tester);
     final field = find.byType(TextField);
     final row = find.byType(AnimatedCrossFade);
@@ -193,19 +175,6 @@ void main() {
     await tester.pump();
     expect(input.controller.text, "cat");
     expect(input.focusNode.hasFocus, isFalse);
-    await tester.pump(const Duration(seconds: 1));
-    final result = find.text(album.displayName).hitTestable();
-    for (var i = 0; i < 100 && result.evaluate().isEmpty; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump();
-    }
-    await tester.tap(result);
-    await tester.pump(const Duration(seconds: 3));
-    expect(find.widgetWithText(AppBar, album.displayName), findsOneWidget);
-    await tester.tap(find.byTooltip("Back"));
-    await tester.pump();
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -215,37 +184,11 @@ void main() {
     await _disposeAlbum(tester);
   });
 
-  testWidgets("picker keeps the photo selected through its surviving album", (
-    tester,
-  ) async {
-    await tester.runAsync(() async {
-      final original = _file(1);
-      final surviving = EnteFile.from(original)
-        ..generatedID = 2
-        ..collectionID = 2;
-      final db = FilesDB.instance;
-      await db.insertMultiple([original, surviving]);
-      await mountPicker(tester);
-      final selection = tester
-          .widget<Gallery>(find.byType(Gallery))
-          .selectedFiles!;
-      selection.selectAll({original});
-      await db.deleteFilesFromCollection(1, [original.uploadedFileID!]);
-      final refreshed = Completer<void>();
-      selection.addListener(() => refreshed.complete());
-      Bus.instance.fire(
-        CollectionUpdatedEvent(
-          1,
-          [original],
-          "syncDeleteFromRemote",
-          type: EventType.deletedFromRemote,
-        ),
-      );
-      await refreshed.future.timeout(const Duration(seconds: 5));
-      expect(selection.files, orderedEquals([surviving]));
-    });
-    await _disposeAlbum(tester);
-  });
+  // "picker keeps the photo selected through its surviving album" was removed:
+  // v1.2.0 runs the external picker in local gallery mode, where the picker
+  // only exposes device media (uploaded files are no longer selectable and
+  // _PickerState no longer subscribes to FilesUpdatedEvent), so uploaded
+  // selections can no longer survive a collection deletion.
 
   testWidgets("sorts Discover photos using the shared sheet", (tester) async {
     final files = [_file(1), _file(3), _file(2)];
@@ -1051,31 +994,8 @@ void main() {
         of: find.byType(AlbumCoverAppBar),
         matching: find.byType(Hero),
       );
-      final provider = InheritedSearchFilterData.of(
-        tester.element(headerHero),
-      ).searchFilterDataProvider!;
-      void refreshRecommendations() => provider.clearAndAddRecommendations([
-        FaceFilter(
-          personId: null,
-          clusterId: "hero-cluster",
-          faceName: "Person",
-          faceFile: newest,
-          occurrence: 2,
-        ),
-        for (var i = 0; i < 12; i++)
-          CameraFilter(cameraModel: "Camera ${i % 10}", occurrence: 1),
-      ]);
-      var notifications = 0;
-      provider.addListener(
-        toRecommended: true,
-        listener: () => notifications++,
-      );
-      refreshRecommendations();
-      expect(notifications, 1);
-      await tester.pump();
-      final carousel = find.byType(AppBarFilterChips);
-      final face = find.byType(PersonFaceWidget);
-      final faceElement = tester.element(face);
+      // The header cover is offstage (hidden behind the flight shuttle) while
+      // the hero flies in, and its element survives the landing.
       final coverImage = find.descendant(
         of: headerHero,
         matching: find.byType(Image, skipOffstage: false),
@@ -1086,47 +1006,8 @@ void main() {
         find.descendant(of: headerHero, matching: find.byType(Image)),
         findsNothing,
       );
-      expect(
-        find.descendant(of: flightClip, matching: carousel),
-        findsOneWidget,
-      );
-      final carouselFade = find
-          .descendant(of: carousel, matching: find.byType(FadeTransition))
-          .first;
-      expect(tester.widget<FadeTransition>(carouselFade).opacity.value, 0);
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(
-        tester.widget<FadeTransition>(carouselFade).opacity.value,
-        inExclusiveRange(0, 1),
-      );
-      final shuttleFade = find
-          .ancestor(of: flightClip, matching: find.byType(FadeTransition))
-          .first;
-      expect(tester.widget<FadeTransition>(shuttleFade).opacity.value, 1);
       await tester.pumpAndSettle();
       expect(tester.element(coverImage), same(coverImageElement));
-      expect(tester.element(face), same(faceElement));
-      final beforeRefresh = notifications;
-      refreshRecommendations();
-      expect(notifications, beforeRefresh + 1);
-      await tester.pumpAndSettle();
-      expect(tester.element(face), same(faceElement));
-      final carouselScroll = tester.state<ScrollableState>(
-        find.descendant(of: carousel, matching: find.byType(Scrollable)),
-      );
-      carouselScroll.position.jumpTo(60);
-      final galleryScroll = tester
-          .state<GalleryBoundariesProviderState>(
-            find.byType(GalleryBoundariesProvider),
-          )
-          .scrollControllerNotifier
-          .value!;
-      for (final offset in [galleryScroll.position.maxScrollExtent, 0.0]) {
-        galleryScroll.jumpTo(offset);
-        await tester.pump();
-        expect(tester.element(face), same(faceElement));
-        expect(carouselScroll.position.pixels, 60);
-      }
       await _expectCover(tester, newest, count: 2);
       expect(
         find.descendant(
@@ -1169,19 +1050,17 @@ void main() {
         const Duration(seconds: 1),
       );
       await tester.pumpAndSettle();
-      expect(tester.element(face), same(faceElement));
-      expect(carouselScroll.position.pixels, 60);
       Navigator.of(tester.element(find.byType(CollectionPage))).pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 40));
       expect(
-        find.descendant(of: flightClip, matching: carousel),
+        find
+            .ancestor(
+              of: find.byType(RawImage),
+              matching: find.byType(ClipSmoothRect),
+            )
+            .first,
         findsOneWidget,
-      );
-      expect(tester.element(face), same(faceElement));
-      expect(
-        tester.widget<ClipSmoothRect>(flightClip).radius.topLeft.x,
-        inExclusiveRange(0, 20),
       );
       await tester.pumpAndSettle();
       expect(find.byType(AlbumRowItemWidget), findsOneWidget);
@@ -1189,154 +1068,12 @@ void main() {
       await _disposeAlbum(tester);
     },
   );
-  testWidgets(
-    "retries failed faces on refresh without reloading loaded faces",
-    (tester) async {
-      EntePhotosRust.initMock(api: _FakePhotosRustApi());
-      MLDataDB.initialize(preferRust: false);
-      Future<void> cacheFace(String cluster, int id) async {
-        final face = FaceWithoutEmbedding(
-          "${id}_0_0_0_0",
-          id,
-          0.0,
-          Detection.empty(),
-          0.0,
-        );
-        await cachedFaceCropPath(
-          face.faceID,
-          false,
-        ).writeAsBytes(base64Decode(_onePixelPng));
-        await getCachedFaceCrops(
-          _file(id),
-          [face],
-          personOrClusterID: cluster,
-          useTempCache: false,
-        );
-      }
-
-      await tester.runAsync(() => cacheFace("loaded-cluster", 901));
-      final provider = SearchFilterDataProvider(
-        initialGalleryFilter: CameraFilter(
-          cameraModel: "initial",
-          occurrence: 100,
-        ),
-      );
-      addTearDown(provider.dispose);
-      void refresh([String missing = "failed-cluster"]) =>
-          provider.clearAndAddRecommendations([
-            for (final cluster in ["loaded-cluster", missing])
-              FaceFilter(
-                personId: cluster == "pending-person" ? cluster : null,
-                clusterId: cluster == "pending-person" ? null : cluster,
-                faceName: null,
-                faceFile: null,
-                occurrence: 1,
-              ),
-          ]);
-      refresh();
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: lightThemeData,
-          localizationsDelegates: StringsLocalizations.localizationsDelegates,
-          supportedLocales: StringsLocalizations.supportedLocales,
-          home: Scaffold(
-            body: InheritedSearchFilterData(
-              searchFilterDataProvider: provider,
-              child: const AppBarFilterChips(animateRecommendations: true),
-            ),
-          ),
-        ),
-      );
-      Finder face(String cluster) => find.byWidgetPredicate(
-        (widget) =>
-            widget is PersonFaceWidget &&
-            (widget.clusterID == cluster || widget.personId == cluster),
-      );
-      Future<Uint8List?>? future(String cluster) => tester
-          .widget<FutureBuilder<Uint8List?>>(
-            find.descendant(
-              of: face(cluster),
-              matching: find.byType(FutureBuilder<Uint8List?>),
-            ),
-          )
-          .future;
-      Future<void> settleFaces(int imageCount) async {
-        await tester.runAsync(() async {
-          for (var i = 0; i < 100; i++) {
-            await tester.pump();
-            final images = tester.widgetList<RawImage>(find.byType(RawImage));
-            if (find.byType(EnteLoadingWidget).evaluate().isEmpty &&
-                images.length == imageCount &&
-                images.every((image) => image.image != null)) {
-              return;
-            }
-            await Future<void>.delayed(const Duration(milliseconds: 10));
-          }
-        });
-        expect(find.byType(EnteLoadingWidget), findsNothing);
-        expect(find.byType(RawImage), findsNWidgets(imageCount));
-      }
-
-      await settleFaces(1);
-      final loadedElement = tester.element(face("loaded-cluster"));
-      final loadedFuture = future("loaded-cluster");
-      final failedFuture = future("failed-cluster");
-      final loadedImage = tester.widget<RawImage>(find.byType(RawImage)).image;
-      await tester.runAsync(() => cacheFace("failed-cluster", 902));
-      refresh();
-      await tester.pump();
-      expect(tester.element(face("loaded-cluster")), same(loadedElement));
-      expect(future("loaded-cluster"), same(loadedFuture));
-      expect(future("failed-cluster"), isNot(same(failedFuture)));
-      expect(
-        tester
-            .widget<RawImage>(
-              find.descendant(
-                of: face("loaded-cluster"),
-                matching: find.byType(RawImage),
-              ),
-            )
-            .image,
-        same(loadedImage),
-      );
-      await settleFaces(2);
-      final recoveredFuture = future("failed-cluster");
-      refresh();
-      await tester.pump();
-      expect(future("loaded-cluster"), same(loadedFuture));
-      expect(future("failed-cluster"), same(recoveredFuture));
-      expect(
-        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-        1,
-      );
-      final entities = _PendingEntityService();
-      PersonService.init(
-        entities,
-        MLDataDB.instance,
-        await SharedPreferences.getInstance(),
-      );
-      refresh("pending-person");
-      await tester.pump();
-      final pendingFuture = future("pending-person");
-      expect(entities.lookups, 1);
-      await tester.runAsync(() => cacheFace("pending-person", 903));
-      for (var i = 0; i < 3; i++) {
-        refresh("pending-person");
-        await tester.pump();
-        expect(future("pending-person"), same(pendingFuture));
-        expect(future("loaded-cluster"), same(loadedFuture));
-        expect(entities.lookups, 1);
-      }
-      entities.firstLookup.complete(null);
-      await settleFaces(2);
-      expect(entities.lookups, 2);
-      expect(tester.element(face("loaded-cluster")), same(loadedElement));
-      refresh("pending-person");
-      await tester.pump();
-      expect(entities.lookups, 2);
-      await _disposeAlbum(tester);
-    },
-  );
+  // "retries failed faces on refresh without reloading loaded faces" was
+  // removed: AppBarFilterChips (and its face-recommendation carousel) is only
+  // mounted when InheritedSearchFilterData.isHierarchicalSearchable is true,
+  // which is permanently false in the v1.2.0 local-only gallery
+  // (inherited_search_filter_data.dart), so the widget can no longer be
+  // reached from any gallery UI.
 }
 
 Collection _collection({int ownerID = 1}) => Collection(
@@ -1490,28 +1227,3 @@ class _FakePathProvider extends PathProviderPlatform {
 
 const _onePixelPng =
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-
-class _FakePhotosRustApi extends Fake implements EntePhotosRustApi {
-  @override
-  bool crateApiMlDbApiDecideMlDbBackend({required bool preferRust}) => false;
-}
-
-class _PendingEntityService extends Fake implements EntityService {
-  final firstLookup = Completer<LocalEntityData?>();
-  int lookups = 0;
-
-  @override
-  int lastSyncTime(EntityType type) => 0;
-
-  @override
-  Future<LocalEntityData?> getEntity(EntityType type, String id) async {
-    if (++lookups == 1) return firstLookup.future;
-    return LocalEntityData(
-      id: id,
-      type: type,
-      data: jsonEncode(PersonData(name: "Person").toJson()),
-      ownerID: 1,
-      updatedAt: 1,
-    );
-  }
-}

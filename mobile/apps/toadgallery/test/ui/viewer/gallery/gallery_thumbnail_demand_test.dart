@@ -14,9 +14,11 @@ import "package:path_provider_platform_interface/path_provider_platform_interfac
 import "package:shared_preferences/shared_preferences.dart";
 import "package:toadgallery/core/cache/thumbnail_in_memory_cache.dart";
 import "package:toadgallery/core/configuration.dart";
+import "package:toadgallery/core/event_bus.dart";
 import "package:toadgallery/core/network/network.dart";
 import "package:toadgallery/db/files_db.dart";
 import "package:toadgallery/ente_theme_data.dart";
+import "package:toadgallery/events/hide_shared_items_from_home_gallery_event.dart";
 import "package:toadgallery/models/file/file.dart";
 import "package:toadgallery/models/file/file_type.dart";
 import "package:toadgallery/models/file_load_result.dart";
@@ -258,14 +260,16 @@ void main() {
     await waitForFileCount(2);
     await tester.tap(find.byIcon(Icons.more_vert_outlined).hitTestable().first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ToggleSwitchComponent));
+    // The hide-shared-items toggle was removed from the layout sheet in the
+    // local-only gallery; drive the same event the toggle used to emit.
+    Bus.instance.fire(HideSharedItemsFromHomeGalleryEvent(true));
     await waitForFileCount(1);
     final gallery = tester.state<GalleryState>(find.byType(Gallery));
     expect(gallery.galleryGroups!.allFiles.single.ownerID, 1);
     await tester.tap(find.byKey(const ValueKey("more-photos-per-row")));
     await tester.pumpAndSettle();
     expect(gallery.galleryGroups!.crossAxisCount, 5);
-    await tester.tap(find.byType(ToggleSwitchComponent));
+    Bus.instance.fire(HideSharedItemsFromHomeGalleryEvent(false));
     await waitForFileCount(2);
     expect(find.byType(GalleryLayoutSettings), findsOneWidget);
     expect(tester.takeException(), isNull);

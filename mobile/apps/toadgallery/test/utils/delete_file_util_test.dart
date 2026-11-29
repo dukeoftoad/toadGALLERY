@@ -82,57 +82,82 @@ void main() {
   });
 
   group('showDeleteSheet', () {
-    testWidgets('mixed delete sheet with saved default starts collapsed', (
-      tester,
-    ) async {
-      await localSettings.setDeletePreference(DeletePreference.DeleteFromBoth);
-      final file = _file(generatedID: 22, uploadedID: 32, localID: 'local-22');
-      final selectedFiles = SelectedFiles()..selectAll({file});
+    testWidgets(
+      'deletes without a sheet even with a saved delete preference',
+      (tester) async {
+        await localSettings.setDeletePreference(DeletePreference.DeleteFromBoth);
+        final file = _file(generatedID: 22, uploadedID: 32, localID: 'local-22');
+        final selectedFiles = SelectedFiles()..selectAll({file});
+        var deviceDeleteCalls = 0;
+        List<EnteFile>? deviceDeleteFiles;
 
-      await _pumpDeleteSheet(
-        tester,
-        selectedFiles: selectedFiles,
-        split: FilesSplit(
-          pendingUploads: const [],
-          ownedByCurrentUser: [file],
-          ownedByOtherUsers: const [],
-        ),
-      );
+        await _pumpDeleteSheet(
+          tester,
+          selectedFiles: selectedFiles,
+          split: FilesSplit(
+            pendingUploads: const [],
+            ownedByCurrentUser: [file],
+            ownedByOtherUsers: const [],
+          ),
+          deleteOnDeviceOnlyOverride: (context, files) async {
+            deviceDeleteCalls++;
+            deviceDeleteFiles = List.of(files);
+          },
+        );
 
-      expect(find.byType(ButtonComponent), findsOneWidget);
-      expect(find.text('Delete from both'), findsOneWidget);
-      expect(find.text('More options'), findsOneWidget);
-      expect(find.text('Set as my default choice'), findsNothing);
-    });
-
-    testWidgets('cancel keeps the selection', (tester) async {
-      final file = _file(generatedID: 4, uploadedID: 14);
-      final selectedFiles = SelectedFiles()..selectAll({file});
-
-      await _pumpDeleteSheet(
-        tester,
-        selectedFiles: selectedFiles,
-        split: FilesSplit(
-          pendingUploads: const [],
-          ownedByCurrentUser: [file],
-          ownedByOtherUsers: const [],
-        ),
-      );
-
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(BottomSheetComponent), findsNothing);
-      expect(selectedFiles.files, contains(file));
-    });
+        // The legacy remote/device/both sheet with its saved default is gone:
+        // the local-only gallery deletes device files straight away.
+        expect(find.byType(BottomSheetComponent), findsNothing);
+        expect(find.byType(ButtonComponent), findsNothing);
+        expect(find.text('Delete from both'), findsNothing);
+        expect(find.text('More options'), findsNothing);
+        expect(deviceDeleteCalls, 1);
+        expect(deviceDeleteFiles, [file]);
+        expect(selectedFiles.files, isEmpty);
+      },
+    );
 
     testWidgets(
-      'remote delete action uses the legacy remote delete path and clears selection',
+      'keeps uploaded-only files selected when deleting device files',
+      (tester) async {
+        final uploadedFile = _file(generatedID: 4, uploadedID: 14);
+        final deviceFile = _file(generatedID: 12, localID: 'local-12');
+        final selectedFiles = SelectedFiles()
+          ..selectAll({uploadedFile, deviceFile});
+        var deviceDeleteCalls = 0;
+        List<EnteFile>? deviceDeleteFiles;
+
+        await _pumpDeleteSheet(
+          tester,
+          selectedFiles: selectedFiles,
+          split: FilesSplit(
+            pendingUploads: [deviceFile],
+            ownedByCurrentUser: [uploadedFile],
+            ownedByOtherUsers: const [],
+          ),
+          deleteOnDeviceOnlyOverride: (context, files) async {
+            deviceDeleteCalls++;
+            deviceDeleteFiles = List.of(files);
+          },
+        );
+
+        // There is no confirmation sheet to cancel anymore: the device copies
+        // are deleted immediately and only they are removed from the selection.
+        expect(find.byType(BottomSheetComponent), findsNothing);
+        expect(deviceDeleteCalls, 1);
+        expect(deviceDeleteFiles, [deviceFile]);
+        expect(selectedFiles.files, hasLength(1));
+        expect(selectedFiles.files, contains(uploadedFile));
+        expect(selectedFiles.files, isNot(contains(deviceFile)));
+      },
+    );
+
+    testWidgets(
+      'never uses the remote delete path for uploaded-only files',
       (tester) async {
         final file = _file(generatedID: 7, uploadedID: 17);
         final selectedFiles = SelectedFiles()..selectAll({file});
         var remoteDeleteCalls = 0;
-        List<EnteFile>? remoteDeleteFiles;
 
         await _pumpDeleteSheet(
           tester,
@@ -144,27 +169,26 @@ void main() {
           ),
           deleteFromRemoteOnlyOverride: (context, files) async {
             remoteDeleteCalls++;
-            remoteDeleteFiles = List.of(files);
           },
         );
 
-        await tester.tap(find.text('Delete from ToadGallery'));
-        await tester.pumpAndSettle();
-
-        expect(remoteDeleteCalls, 1);
-        expect(remoteDeleteFiles, [file]);
+        // Uploaded-only files have nothing to delete on the device, so the
+        // remote delete path is unreachable and the selection is kept.
         expect(find.byType(BottomSheetComponent), findsNothing);
-        expect(selectedFiles.files, isEmpty);
+        expect(remoteDeleteCalls, 0);
+        expect(selectedFiles.files, contains(file));
 
         await _settleToast(tester);
       },
     );
 
     testWidgets(
-      'device delete action uses the legacy device delete path and clears selection',
+      'device delete action uses the device-only path and clears selection',
       (tester) async {
-        final file = _file(generatedID: 8, localID: 'local-8');
-        final selectedFiles = SelectedFiles()..selectAll({file});
+        final firstFile = _file(generatedID: 8, localID: 'local-8');
+        final secondFile = _file(generatedID: 13, localID: 'local-13');
+        final selectedFiles = SelectedFiles()
+          ..selectAll({firstFile, secondFile});
         var deviceDeleteCalls = 0;
         List<EnteFile>? deviceDeleteFiles;
 
@@ -172,7 +196,7 @@ void main() {
           tester,
           selectedFiles: selectedFiles,
           split: FilesSplit(
-            pendingUploads: [file],
+            pendingUploads: [firstFile, secondFile],
             ownedByCurrentUser: const [],
             ownedByOtherUsers: const [],
           ),
@@ -182,23 +206,21 @@ void main() {
           },
         );
 
-        await tester.tap(find.text('Delete from device'));
-        await tester.pumpAndSettle();
-
-        expect(deviceDeleteCalls, 1);
-        expect(deviceDeleteFiles, [file]);
         expect(find.byType(BottomSheetComponent), findsNothing);
+        expect(find.byType(ButtonComponent), findsNothing);
+        expect(deviceDeleteCalls, 1);
+        expect(deviceDeleteFiles, [firstFile, secondFile]);
         expect(selectedFiles.files, isEmpty);
       },
     );
 
     testWidgets(
-      'delete from both uses the legacy everywhere delete path and clears selection',
+      'deletes local-and-uploaded files via the device-only path only',
       (tester) async {
         final file = _file(generatedID: 9, uploadedID: 19, localID: 'local-9');
         final selectedFiles = SelectedFiles()..selectAll({file});
+        var deviceDeleteCalls = 0;
         var everywhereDeleteCalls = 0;
-        List<EnteFile>? everywhereDeleteFiles;
 
         await _pumpDeleteSheet(
           tester,
@@ -208,18 +230,17 @@ void main() {
             ownedByCurrentUser: [file],
             ownedByOtherUsers: const [],
           ),
+          deleteOnDeviceOnlyOverride: (context, files) async {
+            deviceDeleteCalls++;
+          },
           deleteFromEverywhereOverride: (context, files) async {
             everywhereDeleteCalls++;
-            everywhereDeleteFiles = List.of(files);
           },
         );
 
-        await tester.tap(find.text('Delete from both'));
-        await tester.pumpAndSettle();
-
-        expect(everywhereDeleteCalls, 1);
-        expect(everywhereDeleteFiles, [file]);
         expect(find.byType(BottomSheetComponent), findsNothing);
+        expect(deviceDeleteCalls, 1);
+        expect(everywhereDeleteCalls, 0);
         expect(selectedFiles.files, isEmpty);
       },
     );

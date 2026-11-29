@@ -15,7 +15,6 @@ import "package:photo_manager/photo_manager.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:toadgallery/app_mode.dart";
 import "package:toadgallery/core/cache/image_cache.dart";
-import "package:toadgallery/core/cache/thumbnail_in_memory_cache.dart";
 import "package:toadgallery/core/configuration.dart";
 import "package:toadgallery/core/constants.dart";
 import "package:toadgallery/ente_theme_data.dart";
@@ -32,7 +31,6 @@ import "package:toadgallery/ui/viewer/file/detail_page.dart";
 import "package:toadgallery/ui/viewer/file/file_widget.dart";
 import "package:toadgallery/ui/viewer/file/image_zoom/image_zoom_viewer.dart";
 import "package:toadgallery/ui/viewer/gallery/component/gallery_file_widget.dart";
-import "package:toadgallery/ui/viewer/gallery/gallery.dart";
 import "package:toadgallery/ui/viewer/gallery/state/gallery_boundaries_provider.dart";
 
 import "device_picker_test_helpers.dart";
@@ -263,20 +261,17 @@ void main() {
     },
   );
 
-  testWidgets('Device shares and submits the external picker selection', (
+  testWidgets('Device picker previews and submits the selected media', (
     tester,
   ) async {
     final calls = capturePickerResults(tester);
-    await localSettings.setAppMode(AppMode.enteGallery);
-    final cloud = fileFromAsset('', media('cloud'))..uploadedFileID = 42;
+    // The picker shows device media directly in local gallery mode, so the
+    // cloud "Device" switch of the old picker no longer exists.
     final cached = File('assets/memories.jpg').absolute;
-    FileLruCache.put('${cloud.tag}falsefalse', cached);
-    final deviceFile = fileFromAsset('', media('2'));
-    FileLruCache.put('${deviceFile.tag}falsefalse', cached);
-    final bytes = cached.readAsBytesSync();
-    ThumbnailInMemoryLruCache.put(cloud, bytes, thumbnailSmallSize);
-    ThumbnailInMemoryLruCache.put(cloud, bytes);
-    addTearDown(() => ThumbnailInMemoryLruCache.clearCache(cloud));
+    for (final id in ['0', '2']) {
+      final file = fileFromAsset('', media(id));
+      FileLruCache.put('${file.tag}falsefalse', cached);
+    }
     await mount(
       tester,
       picker: const ExternalMediaPickerPage(
@@ -284,30 +279,30 @@ void main() {
         allowMultiple: true,
       ),
     );
-    tester.widget<Gallery>(find.byType(Gallery)).selectedFiles!.selectAll({
-      cloud,
-    });
-    await tester.pump();
     Future<void> tap(Finder target) async {
       await tester.tap(target);
       await _settleImages(tester);
     }
 
-    await tap(find.text('Device'));
+    await tap(find.byType(GalleryFileWidget).first);
     expect(find.widgetWithText(SelectionPreviewButton, '1'), findsOneWidget);
     await tap(find.byType(GalleryFileWidget).last);
-    await tap(find.byTooltip('Back'));
     expect(find.widgetWithText(SelectionPreviewButton, '2'), findsOneWidget);
-    await tap(find.text('Device'));
     await tap(find.byTooltip('Preview'));
-    expect(find.text('2 selected'), findsOneWidget);
-    await tap(find.text('Add selected'));
+    expect(
+      find.descendant(
+        of: find.byType(DetailPage),
+        matching: find.text('2 selected'),
+      ),
+      findsOneWidget,
+    );
+    await tap(find.text('Add selected').hitTestable());
     expect(calls, [
       isMethodCall(
         'setResults',
         arguments: {
           'uris': [
-            cached.uri.toString(),
+            'content://media/external/images/media/0',
             'content://media/external/images/media/2',
           ],
         },

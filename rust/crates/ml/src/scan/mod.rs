@@ -33,6 +33,7 @@ use std::path::PathBuf;
 
 use ente_assets::download::CancellationToken;
 use ente_assets::{Asset, AssetFile, AssetStore};
+
 use crate::assets::model_asset_url;
 
 pub const SEGMENTATION_MODEL_SHA256: &str =

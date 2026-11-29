@@ -9,6 +9,7 @@ use ente_assets::{
 use super::models::{self, Model, ModelPaths};
 
 const MODELS: &str = "models";
+const MODEL_ASSET_BASE_URL: &str = "https://models.ente.com";
 const DESKTOP_VERIFICATION_RECEIPT: &str = ".photos-model-sha256";
 
 const RETIRED_MODEL_KEYS: &[&str] = &[];
@@ -40,6 +41,14 @@ pub struct DesktopModelMigrationError {
     pub warnings: Vec<String>,
 }
 
+pub(crate) fn model_asset_url(path: &str) -> String {
+    join_model_asset_url(MODEL_ASSET_BASE_URL, path)
+}
+
+fn join_model_asset_url(base_url: &str, path: &str) -> String {
+    format!("{}/{}", base_url.trim_end_matches('/'), path.trim_start_matches('/'))
+}
+
 fn model_asset(model: Model) -> Asset {
     let spec = model_asset_spec(model);
     #[expect(
@@ -52,7 +61,7 @@ fn model_asset(model: Model) -> Asset {
             .iter()
             .map(|file| AssetFile {
                 name: file.name.to_string(),
-                url: format!("https://models.ente.com/{}", file.name),
+                url: model_asset_url(&file.name),
                 size: file.size,
                 sha256: file.sha256.to_string(),
             })
@@ -513,6 +522,14 @@ mod tests {
     use tempfile::TempDir;
 
     use super::*;
+
+    #[test]
+    fn model_asset_url_joins_origin_and_path() {
+        assert_eq!(
+            join_model_asset_url("https://assets.example.test/", "/model.onnx"),
+            "https://assets.example.test/model.onnx",
+        );
+    }
 
     const MOBILE_TEST_FILES: &[ModelAssetFile] = &[
         ModelAssetFile {

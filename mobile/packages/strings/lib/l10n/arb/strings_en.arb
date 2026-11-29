@@ -2724,7 +2724,7 @@
   "mixedGrouping": "Mixed grouping?",
   "mlConsent": "Enable machine learning",
   "mlConsentConfirmation": "I understand, and wish to enable machine learning",
-  "mlConsentDescription": "If you enable machine learning, ToadGallery will extract information like face geometry from files, including those shared with you.\n\nThis will happen on your device, and any generated biometric information will be end-to-end encrypted.",
+  "mlConsentDescription": "If you enable machine learning, toadGALLERY will download on-device AI models (provided by Ente under their respective licenses) to detect faces, pets, text, and scenes in your local photos.\n\nAll photo analysis runs on your device, and generated face and search data stays stored locally.",
   "mlConsentPrivacyDetails": "Please <policy>click here</policy> for more details about this feature in our privacy policy",
   "@mlConsentPrivacyDetails": {
     "description": "Machine learning consent screen sentence; only the text inside the policy tags is tappable and opens the privacy policy"

@@ -73,12 +73,34 @@ class UpdateService {
     }
     try {
       _latestVersion = await _getLatestVersionInfo();
-      final currentVersionCode = int.parse(_packageInfo.buildNumber);
-      return currentVersionCode < _latestVersion!.code;
+      if (_latestVersion!.code > 0) {
+        final currentVersionCode = int.tryParse(_packageInfo.buildNumber) ?? 0;
+        return currentVersionCode < _latestVersion!.code;
+      }
+      return isNewerSemver(_latestVersion!.name, _packageInfo.version);
     } catch (e) {
       _logger.severe(e);
       return false;
     }
+  }
+
+  static bool isNewerSemver(String remoteVersion, String currentVersion) {
+    List<int> parse(String v) => v
+        .replaceFirst(RegExp(r'^v'), '')
+        .split(RegExp(r'[+-]'))
+        .first
+        .split('.')
+        .map((s) => int.tryParse(s) ?? 0)
+        .toList();
+    final r = parse(remoteVersion);
+    final c = parse(currentVersion);
+    final len = r.length > c.length ? r.length : c.length;
+    for (var i = 0; i < len; i++) {
+      final rv = i < r.length ? r[i] : 0;
+      final cv = i < c.length ? c[i] : 0;
+      if (rv != cv) return rv > cv;
+    }
+    return false;
   }
 
   bool shouldForceUpdate(LatestVersionInfo info) {
@@ -151,9 +173,11 @@ class UpdateService {
 
   Future<LatestVersionInfo> _getLatestVersionInfo() async {
     final response = await NetworkClient.instance.getDio().get(
-      "https://ente.com/release-info/independent.json",
+      "https://api.github.com/repos/dukeoftoad/toadGALLERY/releases/latest",
     );
-    return LatestVersionInfo.fromMap(response.data["latestVersion"]);
+    return LatestVersionInfo.fromGitHubRelease(
+      Map<String, dynamic>.from(response.data as Map),
+    );
   }
 
   bool isIndependent() {
@@ -220,6 +244,38 @@ class LatestVersionInfo {
       map['url'],
       map['size'],
       map['shouldNotify'],
+    );
+  }
+
+  factory LatestVersionInfo.fromGitHubRelease(Map<String, dynamic> release) {
+    final tagName = (release['tag_name'] as String? ?? '').replaceFirst(
+      RegExp(r'^v'),
+      '',
+    );
+    final assets = (release['assets'] as List<dynamic>? ?? [])
+        .whereType<Map>()
+        .map((a) => Map<String, dynamic>.from(a))
+        .toList();
+    final apkAsset = assets.firstWhere(
+      (a) => (a['name'] as String? ?? '').endsWith('.apk'),
+      orElse: () => <String, dynamic>{},
+    );
+    final body = (release['body'] as String? ?? '')
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    return LatestVersionInfo(
+      tagName,
+      0,
+      body,
+      false,
+      1,
+      (apkAsset['browser_download_url'] as String?) ??
+          (release['html_url'] as String? ??
+              'https://github.com/dukeoftoad/toadGALLERY/releases'),
+      (apkAsset['size'] as int?) ?? 0,
+      !(release['prerelease'] as bool? ?? false),
     );
   }
 }

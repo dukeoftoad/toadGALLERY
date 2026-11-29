@@ -4,6 +4,7 @@ use ente_assets::download::CancellationToken;
 use ente_assets::{Asset, AssetFile, AssetStore};
 
 use super::OcrModelPaths;
+use crate::assets::model_asset_url;
 use crate::error::{MlError, MlResult};
 
 const MODELS: &str = "models";
@@ -11,7 +12,7 @@ const MODELS: &str = "models";
 struct OcrModelFile {
     key: &'static str,
     name: &'static str,
-    url: &'static str,
+    url_path: &'static str,
     size: u64,
     sha256: &'static str,
 }
@@ -19,7 +20,7 @@ struct OcrModelFile {
 const DETECTION: OcrModelFile = OcrModelFile {
     key: "ppocrv5_det_fixed_v1",
     name: "det.onnx",
-    url: "https://models.ente.com/det_fixed_v1.onnx",
+    url_path: "det_fixed_v1.onnx",
     size: 5_548_458,
     sha256: "f655f119225b579fa8c3cbf64f6bb7cf56a26c9dc211706a25234d70a543ec8c",
 };
@@ -27,7 +28,7 @@ const DETECTION: OcrModelFile = OcrModelFile {
 const CLASSIFICATION: OcrModelFile = OcrModelFile {
     key: "ppocrv5_cls_fixed_v1",
     name: "cls.onnx",
-    url: "https://models.ente.com/cls_fixed_v1.onnx",
+    url_path: "cls_fixed_v1.onnx",
     size: 590_475,
     sha256: "378d52a73263828d08d4dda37f1d0aac2e36cbd486fdc6351bf309d515610654",
 };
@@ -35,7 +36,7 @@ const CLASSIFICATION: OcrModelFile = OcrModelFile {
 const RECOGNITION: OcrModelFile = OcrModelFile {
     key: "ppocrv5_rec_fixed_v1",
     name: "rec.onnx",
-    url: "https://models.ente.com/rec_fixed_v1.onnx",
+    url_path: "rec_fixed_v1.onnx",
     size: 17_031_601,
     sha256: "6dda4c0891af5a70c5b0f618b62588df7f3140616d1c560be5ec6496747b54fd",
 };
@@ -43,7 +44,7 @@ const RECOGNITION: OcrModelFile = OcrModelFile {
 const DICTIONARY: OcrModelFile = OcrModelFile {
     key: "ppocrv5_dict",
     name: "ppocrv5_dict.txt",
-    url: "https://models.ente.com/PP-OCRv5/ppocrv5_dict.txt",
+    url_path: "PP-OCRv5/ppocrv5_dict.txt",
     size: 74_012,
     sha256: "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
 };
@@ -60,7 +61,7 @@ impl OcrModelFile {
             vec![MODELS.to_string(), self.key.to_string()],
             AssetFile {
                 name: self.name.to_string(),
-                url: self.url.to_string(),
+                url: model_asset_url(self.url_path),
                 size: self.size,
                 sha256: self.sha256.to_string(),
             },
@@ -111,7 +112,7 @@ pub async fn ensure_models(
                 "ocr models: downloading {} ({} bytes) from {}",
                 file.name,
                 file.size,
-                file.url
+                model_asset_url(file.url_path)
             );
         }
         let start = Instant::now();

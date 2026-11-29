@@ -11,7 +11,6 @@ import 'package:logging/logging.dart';
 import "package:media_extension/media_extension.dart";
 import 'package:media_extension/media_extension_action_types.dart';
 import "package:toadgallery/core/event_bus.dart";
-import 'package:toadgallery/ente_theme_data.dart';
 import "package:toadgallery/events/memories_changed_event.dart";
 import "package:toadgallery/events/people_changed_event.dart";
 import "package:toadgallery/locale.dart";
@@ -24,6 +23,7 @@ import "package:toadgallery/services/machine_learning/ml_service.dart";
 import "package:toadgallery/services/memory_home_widget_service.dart";
 import "package:toadgallery/services/people_home_widget_service.dart";
 import 'package:toadgallery/services/sync/sync_service.dart';
+import 'package:toadgallery/theme/toad_themes.dart';
 import "package:toadgallery/ui/picker/external_media_picker_page.dart";
 import 'package:toadgallery/ui/tabs/home_widget.dart';
 import "package:toadgallery/ui/viewer/actions/file_viewer.dart";
@@ -228,8 +228,8 @@ class _ToadGalleryAppState extends State<ToadGalleryApp> with WidgetsBindingObse
         computeController.onUserInteraction();
       },
       child: AdaptiveTheme(
-        light: lightThemeData,
-        dark: darkThemeData,
+        light: buildToadLightTheme(localSettings.themePreset),
+        dark: buildToadDarkTheme(localSettings.themePreset),
         initial: widget.savedThemeMode ?? AdaptiveThemeMode.system,
         builder: (lightTheme, dartTheme) => MaterialApp(
           navigatorKey: AppNavigationService.instance.navigatorKey,

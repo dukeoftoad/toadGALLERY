@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toadgallery/app_mode.dart';
 import 'package:toadgallery/core/configuration.dart';
 import 'package:toadgallery/core/constants.dart';
+import 'package:toadgallery/theme/toad_themes.dart';
 import 'package:toadgallery/ui/viewer/gallery/component/group/type.dart';
 import "package:toadgallery/utils/ram_check_util.dart";
 
@@ -139,6 +140,7 @@ class LocalSettings {
       "memories.initial_notification_scheduled_at";
   static const _kForcedInitialMemoriesRefresh =
       "memories.forced_initial_memories_refresh";
+  static const _kThemePreset = "ls.toad_theme_preset";
 
   final SharedPreferences _prefs;
 
@@ -765,5 +767,13 @@ class LocalSettings {
 
   Future<bool> getCraftingMemoriesBannerDismissed() async {
     return _prefs.getBool(_kCraftingMemoriesBannerDismissed) ?? false;
+  }
+
+  ToadThemePreset get themePreset {
+    return ToadThemePreset.fromId(_prefs.getString(_kThemePreset));
+  }
+
+  Future<void> setThemePreset(ToadThemePreset preset) async {
+    await _prefs.setString(_kThemePreset, preset.id);
   }
 }

@@ -17,14 +17,15 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
 @Serializable
-data class PeopleFileData(
+data class AlbumsFileData(
         val title: String?,
         val subText: String?,
         val generatedId: Int?,
-        val mainKey: String?
+        val mainKey: String?,
+        val uploadedFileID: Int? = null
 )
 
-class EntePeopleWidgetProvider : HomeWidgetProvider() {
+class ToadAlbumsWidgetProvider : HomeWidgetProvider() {
         override fun onUpdate(
                 context: Context,
                 appWidgetManager: AppWidgetManager,
@@ -33,18 +34,18 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
         ) {
                 appWidgetIds.forEach { widgetId ->
                         val views =
-                                RemoteViews(context.packageName, R.layout.people_widget_layout)
+                                RemoteViews(context.packageName, R.layout.albums_widget_layout)
                                         .apply {
-                                                val totalPeople =
-                                                        widgetData.getInt("totalPeople", 0)
+                                                val totalAlbums =
+                                                        widgetData.getInt("totalAlbums", 0)
                                                 var randomNumber = -1
                                                 var imagePath: String? = null
-                                                if (totalPeople > 0) {
+                                                if (totalAlbums > 0) {
                                                         randomNumber =
-                                                                (0 until totalPeople!!).random()
+                                                                (0 until totalAlbums!!).random()
                                                         imagePath =
                                                                 widgetData.getString(
-                                                                        "people_widget_" +
+                                                                        "albums_widget_" +
                                                                                 randomNumber,
                                                                         null
                                                                 )
@@ -54,13 +55,13 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
                                                 if (existingImagePath != null) {
                                                         val data =
                                                                 widgetData.getString(
-                                                                        "people_widget_${randomNumber}_data",
+                                                                        "albums_widget_${randomNumber}_data",
                                                                         null
                                                                 )
-                                                        val decoded: PeopleFileData? =
+                                                        val decoded: AlbumsFileData? =
                                                                 data?.let {
                                                                         Json.decodeFromString<
-                                                                                PeopleFileData>(it)
+                                                                                AlbumsFileData>(it)
                                                                 }
                                                         val title = decoded?.title
                                                         val subText = decoded?.subText
@@ -69,7 +70,7 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
 
                                                         val deepLinkUri =
                                                                 Uri.parse(
-                                                                        "peoplewidget://message?generatedId=${generatedId}&mainKey=${mainKey}&homeWidget"
+                                                                        "albumwidget://message?generatedId=${generatedId}&mainKey=${mainKey}&homeWidget"
                                                                 )
 
                                                         val pendingIntent =
@@ -85,7 +86,7 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
                                                         )
 
                                                         Log.d(
-                                                                "EntePeopleWidgetProvider",
+                                                                "ToadAlbumsWidgetProvider",
                                                                 "Image exists: $existingImagePath"
                                                         )
                                                         val hideFlags =
@@ -94,7 +95,7 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
                                                                         0
                                                                 )
                                                         val hideText =
-                                                                (hideFlags and (1 shl 2)) != 0
+                                                                (hideFlags and (1 shl 1)) != 0
                                                         val textVisibility =
                                                                 if (hideText) View.GONE
                                                                 else View.VISIBLE
@@ -142,7 +143,7 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
                                                 } else {
                                                         val deepLinkUri =
                                                                 Uri.parse(
-                                                                        "peoplewidget://configure?homeWidget"
+                                                                        "albumwidget://configure?homeWidget"
                                                                 )
                                                         val pendingIntent =
                                                                 HomeWidgetLaunchIntent.getActivity(
@@ -156,7 +157,7 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
                                                         )
 
                                                         Log.d(
-                                                                "EntePeopleWidgetProvider",
+                                                                "ToadAlbumsWidgetProvider",
                                                                 "Image doesn't exists"
                                                         )
                                                         setViewVisibility(
@@ -175,18 +176,18 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
                                                                 R.id.widget_overlay,
                                                                 View.GONE
                                                         )
-                                                        setViewVisibility(
-                                                                R.id.widget_placeholder,
-                                                                View.VISIBLE
-                                                        )
-                                                        setViewVisibility(
-                                                                R.id.widget_placeholder_title,
-                                                                View.VISIBLE
-                                                        )
-                                                        setViewVisibility(
-                                                                R.id.widget_placeholder_text,
-                                                                View.VISIBLE
-                                                        )
+                                                         setViewVisibility(
+                                                                 R.id.widget_placeholder,
+                                                                 View.VISIBLE
+                                                         )
+                                                         setViewVisibility(
+                                                                 R.id.widget_placeholder_title,
+                                                                 View.VISIBLE
+                                                         )
+                                                         setViewVisibility(
+                                                                 R.id.widget_placeholder_text,
+                                                                 View.VISIBLE
+                                                         )
                                                         setViewVisibility(
                                                                 R.id.widget_placeholder_container,
                                                                 View.VISIBLE
@@ -195,7 +196,7 @@ class EntePeopleWidgetProvider : HomeWidgetProvider() {
                                                         val drawable =
                                                                 ContextCompat.getDrawable(
                                                                         context,
-                                                                        R.drawable.ic_people_widget
+                                                                        R.drawable.ic_albums_widget
                                                                 )
                                                         val bitmap =
                                                                 (drawable as BitmapDrawable).bitmap

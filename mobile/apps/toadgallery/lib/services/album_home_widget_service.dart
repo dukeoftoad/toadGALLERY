@@ -31,7 +31,7 @@ enum _AlbumWidgetCacheUpdateReason { none, changed, stale }
 class AlbumHomeWidgetService {
   static const String SELECTED_ALBUMS_KEY = "selectedAlbumsHW";
   static const String ALBUMS_LAST_HASH_KEY = "albumsLastHash";
-  static const String ANDROID_CLASS_NAME = "EnteAlbumsWidgetProvider";
+  static const String ANDROID_CLASS_NAME = "ToadAlbumsWidgetProvider";
   static const String IOS_CLASS_NAME = "EnteAlbumWidget";
   static const String ALBUMS_CHANGED_KEY = "albumsChanged.widget";
   static const String ALBUMS_STATUS_KEY = "albumsStatusKey.widget";

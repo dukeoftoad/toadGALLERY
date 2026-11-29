@@ -14,7 +14,7 @@ class OnEnteEmptyState extends StatelessWidget {
     final strings = context.strings;
 
     return EmptyStateLayout(
-      assetPath: "assets/on_ente.png",
+      assetPath: "assets/toad_mascot.png",
       assetHeight: _illustrationHeight,
       title: strings.albumsOnEnteEmptyTitle,
       description: strings.albumsOnEnteEmptyDescription,

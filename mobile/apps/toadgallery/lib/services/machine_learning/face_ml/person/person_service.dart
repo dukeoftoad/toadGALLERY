@@ -10,10 +10,14 @@ import "package:logging/logging.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:toadgallery/core/configuration.dart";
 import "package:toadgallery/core/event_bus.dart";
+import "package:toadgallery/db/entities_db.dart";
+import "package:toadgallery/db/files_db.dart";
 import "package:toadgallery/db/ml/base.dart";
+import "package:toadgallery/db/offline_files_db.dart";
 import "package:toadgallery/events/diff_sync_complete_event.dart";
 import "package:toadgallery/events/people_changed_event.dart";
 import "package:toadgallery/gateways/entity/models/type.dart";
+import "package:toadgallery/models/base/id.dart";
 import "package:toadgallery/models/file/file.dart";
 import "package:toadgallery/models/local_entity_data.dart";
 import "package:toadgallery/models/ml/face/detection.dart";
@@ -45,6 +49,7 @@ class PersonService {
   final EntityService entityService;
   final IMLDataDB<int> faceMLDataDB;
   final SharedPreferences prefs;
+  final bool localPersonStore;
   final PhotosContactsService _contactsService;
   final Future<Uint8List?> Function(PersonEntity) _contactPhotoBuilder;
   final int? Function() _currentUserIDProvider;
@@ -60,6 +65,7 @@ class PersonService {
     PhotosContactsService? contactsService,
     Future<Uint8List?> Function(PersonEntity)? contactPhotoBuilder,
     int? Function()? currentUserIDProvider,
+    this.localPersonStore = false,
   }) : _contactsService = contactsService ?? PhotosContactsService.instance,
        _contactPhotoBuilder =
            contactPhotoBuilder ?? buildContactPhotoAttachmentBytesFromPerson,
@@ -95,10 +101,16 @@ class PersonService {
   static void init(
     EntityService entityService,
     IMLDataDB<int> faceMLDataDB,
-    SharedPreferences prefs,
-  ) {
+    SharedPreferences prefs, {
+    bool localPersonStore = false,
+  }) {
     final bool isFirstInit = _instance == null;
-    _instance = PersonService(entityService, faceMLDataDB, prefs);
+    _instance = PersonService(
+      entityService,
+      faceMLDataDB,
+      prefs,
+      localPersonStore: localPersonStore,
+    );
     if (isFirstInit) {
       Bus.instance.on<DiffSyncCompleteEvent>().listen((event) {
         unawaited(instance.sync());
@@ -594,7 +606,11 @@ class PersonService {
         await refreshPersonCache();
       }
     } else {
-      await entityService.deleteEntry(personID);
+      if (localPersonStore) {
+        await FilesDB.instance.deleteEntities([personID]);
+      } else {
+        await entityService.deleteEntry(personID);
+      }
       await faceMLDataDB.removePerson(personID);
       _invalidatePersonCache();
 
@@ -805,8 +821,18 @@ class PersonService {
     PersonEntity p,
     EnteFile file,
   ) async {
+    final int fileID;
+    if (localPersonStore) {
+      final localID = file.localID;
+      if (localID == null || localID.isEmpty) {
+        throw Exception("Local file has no localID for avatar update");
+      }
+      fileID = await OfflineFilesDB.instance.getOrCreateLocalIntId(localID);
+    } else {
+      fileID = file.uploadedFileID!;
+    }
     final FaceWithoutEmbedding? face = await getCoverFace(
-      fileID: file.uploadedFileID!,
+      fileID: fileID,
       personID: p.remoteID,
     );
     if (face == null) {
@@ -1062,7 +1088,23 @@ class PersonService {
     Map<String, dynamic> jsonMap, {
     String? id,
   }) async {
-    final result = await entityService.addOrUpdate(type, jsonMap, id: id);
+    final LocalEntityData result;
+    if (localPersonStore) {
+      // Local gallery: persons are plain rows in the local entity store.
+      // Never reach EntityService (it fetches keys from the network and
+      // dereferences Configuration.getKey()! which is null without an account).
+      final localData = LocalEntityData(
+        id: id ?? newID("person"),
+        type: type,
+        data: jsonEncode(jsonMap),
+        ownerID: Configuration.instance.getUserID() ?? 0,
+        updatedAt: DateTime.now().microsecondsSinceEpoch,
+      );
+      await FilesDB.instance.upsertEntities([localData]);
+      result = localData;
+    } else {
+      result = await entityService.addOrUpdate(type, jsonMap, id: id);
+    }
     _invalidatePersonCache();
     return result;
   }

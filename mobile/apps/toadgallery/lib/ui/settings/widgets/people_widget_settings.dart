@@ -113,7 +113,7 @@ class _PeopleWidgetSettingsState extends State<PeopleWidgetSettings> {
                       ),
                     ],
                   ),
-                  Image.asset("assets/people-widget-static.png", height: 160),
+                  Image.asset("assets/toad_icon.png", height: 160),
                 ],
               ),
             )

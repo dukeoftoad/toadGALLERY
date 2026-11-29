@@ -3,7 +3,6 @@ import "dart:async";
 import "package:ente_pure_utils/ente_pure_utils.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:flutter/material.dart";
-import "package:toadgallery/core/configuration.dart";
 import "package:toadgallery/core/event_bus.dart";
 import "package:toadgallery/events/app_mode_changed_event.dart";
 import "package:toadgallery/events/files_updated_event.dart";
@@ -14,11 +13,9 @@ import "package:toadgallery/models/file_load_result.dart";
 import "package:toadgallery/models/gallery_type.dart";
 import "package:toadgallery/models/ml/face/person.dart";
 import "package:toadgallery/models/selected_files.dart";
-import "package:toadgallery/service_locator.dart" show isLocalGalleryMode;
 import "package:toadgallery/services/machine_learning/face_ml/feedback/cluster_feedback.dart";
 import "package:toadgallery/services/machine_learning/ml_result.dart";
 import "package:toadgallery/services/memory_lane/memory_lane_service.dart";
-import "package:toadgallery/ui/components/banners/name_face_banner.dart";
 import "package:toadgallery/ui/notification/toast.dart";
 import "package:toadgallery/ui/viewer/actions/file_selection_overlay_bar.dart";
 import "package:toadgallery/ui/viewer/gallery/gallery.dart";
@@ -72,8 +69,6 @@ class _ClusterPageState extends State<ClusterPage> {
   late final StreamSubscription<AppModeChangedEvent> _appModeChangedEvent;
   late final ValueNotifier<Set<String>> _timelineNotifier;
   late final VoidCallback _timelineListener;
-  bool get _localGalleryUiMode =>
-      isLocalGalleryMode && !Configuration.instance.hasConfiguredAccount();
 
   @override
   void initState() {
@@ -146,9 +141,6 @@ class _ClusterPageState extends State<ClusterPage> {
   }
 
   Future<void> _handleSavePerson() async {
-    if (_localGalleryUiMode) {
-      return;
-    }
     if (widget.personID == null) {
       final result = await showAssignPersonAction(
         context,
@@ -231,16 +223,13 @@ class _ClusterPageState extends State<ClusterPage> {
       selectedFiles: _selectedFiles,
       enableFileGrouping: widget.enableGrouping,
       initialFiles: files,
-      header:
-          (_localGalleryUiMode || widget.showNamingBanner) && files.isNotEmpty
-          ? _localGalleryUiMode
-                ? const NameFaceBanner()
-                : SavePersonBanner(
-                    faceWidget: PersonFaceWidget(clusterID: widget.clusterID),
-                    text: context.strings.savePerson,
-                    subText: context.strings.findThemQuickly,
-                    onTap: _handleSavePerson,
-                  )
+      header: widget.showNamingBanner && files.isNotEmpty
+          ? SavePersonBanner(
+              faceWidget: PersonFaceWidget(clusterID: widget.clusterID),
+              text: context.strings.savePerson,
+              subText: context.strings.findThemQuickly,
+              onTap: _handleSavePerson,
+            )
           : null,
     );
     return GalleryBoundariesProvider(

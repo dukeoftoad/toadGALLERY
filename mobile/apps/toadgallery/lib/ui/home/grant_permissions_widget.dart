@@ -9,7 +9,6 @@ import "package:ente_strings/ente_strings.dart";
 import 'package:flutter/material.dart';
 import "package:logging/logging.dart";
 import 'package:photo_manager/photo_manager.dart';
-import "package:rive/rive.dart" as rive;
 import "package:styled_text/styled_text.dart";
 import "package:toadgallery/app_mode.dart";
 import "package:toadgallery/core/event_bus.dart";
@@ -45,7 +44,6 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
     const Duration(milliseconds: 500),
     leading: true,
   );
-  late final rive.FileLoader _permissionsAnimationLoader;
 
   static const double _logoWidth = 50;
   static const double _offlineHeaderHeight = 340;
@@ -63,10 +61,6 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
   @override
   void initState() {
     super.initState();
-    _permissionsAnimationLoader = rive.FileLoader.fromAsset(
-      "assets/home_tab.riv",
-      riveFactory: rive.Factory.flutter,
-    );
     WidgetsBinding.instance.addObserver(this);
     unawaited(_enterLocalGalleryIfPermitted());
   }
@@ -74,7 +68,6 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _permissionsAnimationLoader.dispose();
     _onlyNewActionDebouncer.cancelDebounceTimer();
     super.dispose();
   }
@@ -231,18 +224,7 @@ class _GrantPermissionsWidgetState extends State<GrantPermissionsWidget>
   }
 
   Widget _buildPermissionsAnimation() {
-    return rive.RiveWidgetBuilder(
-      fileLoader: _permissionsAnimationLoader,
-      builder: (BuildContext context, rive.RiveState state) {
-        if (state is rive.RiveLoaded) {
-          return rive.RiveWidget(
-            controller: state.controller,
-            fit: rive.Fit.contain,
-          );
-        }
-        return const SizedBox.shrink();
-      },
-    );
+    return Image.asset('assets/toad_icon.png', fit: BoxFit.contain);
   }
 
   Future<void> _onTapOnlyNewPhotos() async {

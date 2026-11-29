@@ -6,7 +6,6 @@ import "package:ente_pure_utils/ente_pure_utils.dart";
 import "package:ente_strings/ente_strings.dart";
 import "package:ente_ui/components/loading_widget.dart";
 import 'package:flutter/material.dart';
-import "package:toadgallery/core/configuration.dart";
 import "package:toadgallery/core/event_bus.dart";
 import "package:toadgallery/events/event.dart";
 import "package:toadgallery/events/people_changed_event.dart";
@@ -22,7 +21,6 @@ import "package:toadgallery/services/machine_learning/face_ml/face_filtering/fac
 import "package:toadgallery/services/search_service.dart";
 import "package:toadgallery/settings/local_settings.dart";
 import "package:toadgallery/theme/ente_theme.dart";
-import "package:toadgallery/ui/components/banners/save_faces_banner.dart";
 import "package:toadgallery/ui/components/bottom_action_bar/people_bottom_action_bar_widget.dart";
 import "package:toadgallery/ui/components/collection_share_badge.dart";
 import "package:toadgallery/ui/viewer/actions/select_all_status_icon.dart";
@@ -788,9 +786,6 @@ class _PeopleSectionAllWidgetState extends State<PeopleSectionAllWidget> {
             final showExtraFaces =
                 showAllFaces && filteredExtraFaces.isNotEmpty;
             slivers.addAll([
-              if (isLocalGalleryMode &&
-                  !Configuration.instance.hasConfiguredAccount())
-                const SliverToBoxAdapter(child: SaveFacesBanner()),
               (!userDismissedPersonGallerySuggestion &&
                       !widget.namedOnly &&
                       !_showingIgnoredPeople)

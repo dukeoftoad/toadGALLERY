@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import "package:flutter_svg/svg.dart";
 import "package:intl/intl.dart";
 import 'package:logging/logging.dart';
-import 'package:rive/rive.dart' as rive;
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import "package:toadgallery/core/configuration.dart";
 import 'package:toadgallery/core/constants.dart';
@@ -346,7 +345,7 @@ class _SimilarImagesPageState extends State<SimilarImagesPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         SvgPicture.asset(
-                          "assets/ducky_cleaning_static.svg",
+                          "assets/icons/toad_mark.svg",
                           height: 160,
                         ),
                         const SizedBox(height: 16),
@@ -1160,7 +1159,7 @@ class _SimilarImagesPageState extends State<SimilarImagesPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SvgPicture.asset("assets/ducky_cleaning_static.svg", height: 160),
+              SvgPicture.asset("assets/icons/toad_mark.svg", height: 160),
               const SizedBox(height: 16),
               Text(
                 context.strings.hoorayyyy,
@@ -1258,15 +1257,10 @@ class _LoadingScreenState extends State<_LoadingScreen> {
   int _currentTextIndex = 0;
 
   late List<String> _loadingTexts;
-  late final rive.FileLoader _analysisAnimationLoader;
 
   @override
   void initState() {
     super.initState();
-    _analysisAnimationLoader = rive.FileLoader.fromAsset(
-      'assets/ducky_analyze_files.riv',
-      riveFactory: rive.Factory.flutter,
-    );
     _startTextCycling();
   }
 
@@ -1288,7 +1282,6 @@ class _LoadingScreenState extends State<_LoadingScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _analysisAnimationLoader.dispose();
     super.dispose();
   }
 
@@ -1308,21 +1301,7 @@ class _LoadingScreenState extends State<_LoadingScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(
-            height: 160,
-            child: rive.RiveWidgetBuilder(
-              fileLoader: _analysisAnimationLoader,
-              builder: (BuildContext context, rive.RiveState state) {
-                if (state is rive.RiveLoaded) {
-                  return rive.RiveWidget(
-                    controller: state.controller,
-                    fit: rive.Fit.contain,
-                  );
-                }
-                return const SizedBox.expand();
-              },
-            ),
-          ),
+          Image.asset('assets/toad_icon.png', height: 160),
           const SizedBox(height: 16),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 500),

@@ -68,7 +68,6 @@ import "package:toadgallery/ui/common/offscreen_widget_tree.dart";
 import 'package:toadgallery/ui/wallpaper/wallpaper_page.dart';
 import "package:toadgallery/utils/bg_task_utils.dart";
 import "package:toadgallery/utils/device_info.dart";
-import "package:toadgallery/utils/email_util.dart";
 import "package:toadgallery/utils/intent_util.dart";
 import "package:toadgallery/utils/photos_crypto_api_adapter.dart";
 
@@ -378,7 +377,7 @@ Future<void> _runMinimally(
                           ?.canAutoAdd(userID) ??
                       false),
             )) {
-          PersonService.init(entityService, MLDataDB.instance, prefs);
+          PersonService.init(entityService, isLocalGalleryMode ? MLDataDB.localGalleryInstance : MLDataDB.instance, prefs, localPersonStore: isLocalGalleryMode);
           _logger.info(
             "[BG TASK] person service initialized for background sync",
           );
@@ -405,7 +404,7 @@ Future<void> _runMinimally(
         );
       } else {
         try {
-          PersonService.init(entityService, MLDataDB.instance, prefs);
+          PersonService.init(entityService, isLocalGalleryMode ? MLDataDB.localGalleryInstance : MLDataDB.instance, prefs, localPersonStore: isLocalGalleryMode);
           await MLService.instance.init();
           if (shouldStop?.call() ?? false) return;
           final disposition = await MLService.instance.runAllML(
@@ -425,7 +424,7 @@ Future<void> _runMinimally(
     if (shouldStop?.call() ?? false) return;
     _logger.info("[BG TASK] smart albums sync");
     if (hasGrantedMLConsent && !PersonService.isInitialized) {
-      PersonService.init(entityService, MLDataDB.instance, prefs);
+      PersonService.init(entityService, isLocalGalleryMode ? MLDataDB.localGalleryInstance : MLDataDB.instance, prefs, localPersonStore: isLocalGalleryMode);
     }
     await smartAlbumsService.syncSmartAlbums();
 
@@ -448,11 +447,6 @@ Future<void> _init(
     Future.delayed(const Duration(seconds: 15), () {
       if (!initComplete && !isBackground) {
         _logger.severe("Stuck on splash screen for >= 15 seconds");
-        triggerSendLogs(
-          "support@ente.com",
-          "Stuck on splash screen for >= 15 seconds on ${Platform.operatingSystem}",
-          null,
-        );
       }
     });
     if (!isBackground) _heartBeatOnInit(0);
@@ -526,7 +520,7 @@ Future<void> _init(
     if (isPickerStartup) {
       if (Configuration.instance.hasConfiguredAccount()) {
         _logger.info("Minor inits for logged in state $tlog");
-        PersonService.init(entityService, MLDataDB.instance, preferences);
+        PersonService.init(entityService, isLocalGalleryMode ? MLDataDB.localGalleryInstance : MLDataDB.instance, preferences, localPersonStore: isLocalGalleryMode);
         _logger.info("PersonService init for picker startup done $tlog");
         await FavoritesService.instance.initFav();
         _logger.info("FavoritesService init done $tlog");
@@ -548,7 +542,7 @@ Future<void> _init(
     await LocalSyncService.instance.init(preferences);
     _logger.info("LocalSyncService init done $tlog");
 
-    PersonService.init(entityService, MLDataDB.instance, preferences);
+    PersonService.init(entityService, isLocalGalleryMode ? MLDataDB.localGalleryInstance : MLDataDB.instance, preferences, localPersonStore: isLocalGalleryMode);
     _logger.info("SyncService init $tlog");
     await SyncService.instance.init(preferences);
     _logger.info("SyncService init done $tlog");

@@ -1,7 +1,7 @@
 name: toadgallery
 description: ToadGallery — private on-device AI photo gallery with face recognition and magic search
 
-version: 1.2.0+2500
+version: 1.2.1+2501
 publish_to: none
 
 resolution: workspace

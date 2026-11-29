@@ -141,9 +141,7 @@ class _ArchivePageState extends State<ArchivePage> {
       initialFiles: null,
       emptyState: _archivedCollections.isEmpty
           ? EmptyStateComponent(
-              assetPath: "assets/ente-archive-ducky.riv",
-              animated: true,
-              illustrationSize: const Size(204, 173),
+              assetPath: "assets/toad_icon.png",
               title: context.strings.archivedItemsWillShowUpHere,
             )
           : const SizedBox.shrink(),

@@ -421,9 +421,6 @@ class _FacesItemWidgetState extends State<FacesItemWidget> {
   }
 
   Widget _editStateButton() {
-    if (isLocalGalleryMode) {
-      return const SizedBox.shrink();
-    }
     final Widget action;
     if (_isEditMode) {
       final hasSelection = _selectedFaceInfos().isNotEmpty;
@@ -528,7 +525,9 @@ class _FacesItemWidgetState extends State<FacesItemWidget> {
     );
     if (!mounted || result?.action != ButtonAction.first) return;
 
-    final mlDataDB = MLDataDB.instance;
+    final mlDataDB = isLocalGalleryMode
+        ? MLDataDB.localGalleryInstance
+        : MLDataDB.instance;
 
     final faceIDToNewClusterID = <String, String>{};
     final clusterIDs = <String>{};
@@ -618,9 +617,7 @@ class _FacesItemWidgetState extends State<FacesItemWidget> {
     }
 
     // Manual assignments can exist even when no faces were detected.
-    final persons = isLocalGallery
-        ? <String, PersonEntity>{}
-        : await PersonService.instance.getPersonsMap();
+    final persons = await PersonService.instance.getPersonsMap();
 
     final mlDataDB = isLocalGallery
         ? MLDataDB.localGalleryInstance

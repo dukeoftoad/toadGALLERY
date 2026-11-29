@@ -13,7 +13,6 @@ import "package:toadgallery/models/search/search_constants.dart";
 import "package:toadgallery/models/search/search_result.dart";
 import "package:toadgallery/models/search/search_types.dart";
 import "package:toadgallery/models/selected_people.dart";
-import "package:toadgallery/service_locator.dart" show isLocalGalleryMode;
 import "package:toadgallery/theme/ente_theme.dart";
 import "package:toadgallery/ui/components/collection_share_badge.dart";
 import "package:toadgallery/ui/settings/ml/machine_learning_settings_page.dart";
@@ -292,9 +291,7 @@ class PersonSearchExample extends StatelessWidget {
                 ],
               ),
               isCluster
-                  ? isLocalGalleryMode
-                        ? const SizedBox.shrink()
-                        : GestureDetector(
+                  ? GestureDetector(
                             behavior: HitTestBehavior.translucent,
                             onTap: () async {
                               final clusterId =

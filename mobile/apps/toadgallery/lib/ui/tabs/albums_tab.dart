@@ -525,9 +525,7 @@ class _AlbumsTabState extends State<AlbumsTab>
       child: TickerMode(
         enabled: widget.isActive,
         child: EmptyStateComponent(
-          assetPath: "assets/ente-nomatch-ducky.riv",
-          animated: true,
-          illustrationSize: const Size(181, 138),
+          assetPath: "assets/toad_icon.png",
           title: strings.noMatchesFound,
           textWidth: 240,
         ),

@@ -5,7 +5,7 @@ import "package:flutter_svg/flutter_svg.dart";
 import "package:toadgallery/models/rituals/ritual_models.dart";
 
 const String _duckyShareArtAsset = "assets/rituals/ritual_ducky_share.svg";
-const String _enteLogoAsset = "assets/ente_io_green_black.svg";
+const String _toadLogoAsset = "assets/icons/toad_badge.svg";
 
 class RitualShareCard extends StatelessWidget {
   const RitualShareCard({
@@ -24,7 +24,7 @@ class RitualShareCard extends StatelessWidget {
   static Future<void> precacheAssets(BuildContext context) async {
     await Future.wait<void>([
       const SvgAssetLoader(_duckyShareArtAsset).loadBytes(context),
-      const SvgAssetLoader(_enteLogoAsset).loadBytes(context),
+      const SvgAssetLoader(_toadLogoAsset).loadBytes(context),
     ]);
   }
 
@@ -56,7 +56,7 @@ class RitualShareCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              SvgPicture.asset(_enteLogoAsset, height: 20),
+              SvgPicture.asset(_toadLogoAsset, height: 20),
             ],
           ),
         ),

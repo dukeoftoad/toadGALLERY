@@ -26,6 +26,7 @@ enum OnboardingIllustration {
     artboardWidth: 375,
     artboardHeight: 315,
     bindsViewModel: false,
+    staticAsset: "assets/toad_onboarding.png",
   );
 
   const OnboardingIllustration(
@@ -36,6 +37,7 @@ enum OnboardingIllustration {
     this.artboardWidth = 500,
     this.artboardHeight = 509,
     this.bindsViewModel = true,
+    this.staticAsset,
   });
 
   final String asset;
@@ -44,6 +46,7 @@ enum OnboardingIllustration {
   final double centerOffset;
   final double artboardWidth;
   final double artboardHeight;
+  final String? staticAsset;
   final bool bindsViewModel;
 
   double get width => artboardWidth * scale;
@@ -198,6 +201,10 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
 
   // Keep onboarding usable when the native Rive runtime is unavailable.
   rive.FileLoader? _loadIllustration() {
+    if (widget.illustration.staticAsset != null) {
+      // Static toad artwork replaces the legacy Rive animation.
+      return null;
+    }
     try {
       return rive.FileLoader.fromAsset(
         widget.illustration.asset,
@@ -544,7 +551,8 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
                   ],
                 ),
               ),
-            if (_fileLoader != null)
+            if (_fileLoader != null ||
+                widget.illustration.staticAsset != null)
               Positioned(
                 top: mediaQuery.padding.top + illustrationTop,
                 left: 0,
@@ -578,6 +586,16 @@ class OnboardingPageScaffoldState extends State<OnboardingPageScaffold> {
   }
 
   Widget _buildIllustration() {
+    final staticAsset = widget.illustration.staticAsset;
+    if (staticAsset != null) {
+      return RepaintBoundary(
+        child: SizedBox(
+          width: widget.illustration.width,
+          height: widget.illustration.height,
+          child: Image.asset(staticAsset, fit: BoxFit.contain),
+        ),
+      );
+    }
     if (_fileLoader == null) return const SizedBox.shrink();
     return RepaintBoundary(
       child: SizedBox(

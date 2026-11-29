@@ -535,7 +535,7 @@ class _UnsavedContactEmptyState extends StatelessWidget {
       child: Column(
         children: [
           Image.asset(
-            "assets/ducky_share.png",
+            "assets/toad_mascot.png",
             height: 180,
             errorBuilder: (context, error, stackTrace) {
               return const SizedBox(height: 180);

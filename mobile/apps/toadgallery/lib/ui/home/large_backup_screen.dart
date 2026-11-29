@@ -64,7 +64,7 @@ class _LargeBackupScreenState extends State<LargeBackupScreen> {
         const SizedBox(height: 80),
         Center(
           child: Image.asset(
-            "assets/backup_mode_ducky.png",
+            "assets/toad_mascot.png",
             width: 185,
             height: 205,
           ),

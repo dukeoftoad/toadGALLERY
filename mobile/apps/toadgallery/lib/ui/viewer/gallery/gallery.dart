@@ -24,6 +24,7 @@ import "package:toadgallery/models/gallery/gallery_groups.dart";
 import "package:toadgallery/models/gallery_type.dart";
 import 'package:toadgallery/models/selected_files.dart';
 import "package:toadgallery/service_locator.dart" show localSettings;
+import "package:toadgallery/services/raw_jpeg_pairing_service.dart";
 import "package:toadgallery/settings/local_settings.dart" show GalleryLayoutType;
 import "package:toadgallery/ui/viewer/gallery/component/gallery_file_widget.dart";
 import "package:toadgallery/ui/viewer/gallery/component/group/group_header_widget.dart";
@@ -75,6 +76,7 @@ class Gallery extends StatefulWidget {
   final Widget emptyState;
   final String? albumName;
   final bool enableFileGrouping;
+  final bool enableRawJpegPairing;
   final Widget loadingWidget;
   final bool disableScroll;
   final Duration reloadDebounceTime;
@@ -124,6 +126,7 @@ class Gallery extends StatefulWidget {
     this.albumName = '',
     this.groupType,
     this.enableFileGrouping = true,
+    this.enableRawJpegPairing = true,
     this.loadingWidget = const EnteLoadingWidget(),
     this.disableScroll = false,
     this.limitSelectionToOne = false,
@@ -278,7 +281,7 @@ class GalleryState extends State<Gallery> with WidgetsBindingObserver {
         });
       });
     }
-    _tabDoubleTapEvent = Bus.instance.on<TabDoubleTapEvent>().listen((
+    _tabDoubleTapEvent = Bus.instance.on<TabDoubleTapEvent>().listen ((
       event,
     ) async {
       // todo: Assign ID to Gallery and fire generic event with ID &
@@ -447,7 +450,7 @@ class GalleryState extends State<Gallery> with WidgetsBindingObserver {
       return;
     }
     final groups = GalleryGroups(
-      allFiles: _allGalleryFiles,
+      allFiles: _visibleGalleryFiles(),
       groupType: _groupType,
       sortOrderAsc: _sortOrderAsc,
       widthAvailable: widthAvailable,
@@ -712,6 +715,18 @@ class GalleryState extends State<Gallery> with WidgetsBindingObserver {
     }
   }
 
+  /// Gallery-visible files: when RAW+JPEG pairing is enabled, the JPEG twin
+  /// of a RAW capture is collapsed into the RAW representative card.
+  List<EnteFile> _visibleGalleryFiles() {
+    if (!widget.enableRawJpegPairing) {
+      return _allGalleryFiles;
+    }
+    return RawJpegPairingService.instance.filterPairedJpegTwins(
+      _allGalleryFiles,
+      scopeTag: widget.tagPrefix,
+    );
+  }
+
   void _setFilesAndReload(List<EnteFile> files) {
     final hasReloaded = _onFilesLoaded(files);
     if (!hasReloaded && mounted) {
@@ -808,6 +823,10 @@ class GalleryState extends State<Gallery> with WidgetsBindingObserver {
   bool _onFilesLoaded(List<EnteFile> files) {
     _allGalleryFiles = files;
     _hasLoadedFiles = true;
+    RawJpegPairingService.instance.registerFiles(
+      files,
+      scopeTag: widget.tagPrefix,
+    );
     return false;
   }
 

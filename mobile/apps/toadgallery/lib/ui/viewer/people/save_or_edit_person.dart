@@ -29,7 +29,10 @@ import "package:toadgallery/ui/viewer/people/person_clusters_page.dart";
 import "package:toadgallery/ui/viewer/people/person_face_widget.dart";
 import "package:toadgallery/utils/contact_string_util.dart";
 import "package:toadgallery/utils/dialog_util.dart";
+import "package:toadgallery/utils/pending_translation.dart";
 import "package:toadgallery/utils/person_contact_linking_util.dart";
+
+enum _DuplicateNameAction { merge, createAnyway, cancel }
 
 class SaveOrEditPerson extends StatefulWidget {
   final String? clusterID;
@@ -609,16 +612,41 @@ class _SaveOrEditPersonState extends State<SaveOrEditPerson> {
       }
     }
 
+    // Always store trimmed names so " Bob " and "Bob" cannot drift apart.
+    final String trimmedName = text.trim();
+    if (trimmedName.isEmpty) {
+      return null;
+    }
+
     try {
       if (userAlreadyAssigned) {
         return null;
       }
-      if (text.trim() == "") {
-        return null;
+      // Guard against accidental duplicates: creating a person with the
+      // exact same name as an existing one offers a one-tap merge instead.
+      final PersonEntity? duplicate = _findExactNameMatch(trimmedName);
+      if (duplicate != null) {
+        final _DuplicateNameAction action = await _showDuplicateNameSheet(
+          context,
+          duplicate: duplicate,
+        );
+        if (action == _DuplicateNameAction.merge) {
+          if (userAlreadyAssigned) {
+            return null;
+          }
+          userAlreadyAssigned = true;
+          await ClusterFeedbackService.instance.addClusterToExistingPerson(
+            person: duplicate,
+            clusterID: clusterID,
+          );
+          return duplicate;
+        } else if (action != _DuplicateNameAction.createAnyway) {
+          return null;
+        }
       }
       userAlreadyAssigned = true;
       final personEntity = await PersonService.instance.addPerson(
-        name: text,
+        name: trimmedName,
         clusterID: clusterID,
         isPinned: _isPinned,
         hideFromMemories: _hideFromMemories,
@@ -650,6 +678,62 @@ class _SaveOrEditPersonState extends State<SaveOrEditPerson> {
       await showGenericErrorDialog(context: context, error: e);
       return null;
     }
+  }
+
+  PersonEntity? _findExactNameMatch(String trimmedName) {
+    final String query = trimmedName.toLowerCase();
+    for (final PersonEntity candidate in _allPersons) {
+      if (widget.isEditing && candidate.remoteID == person?.remoteID) {
+        continue;
+      }
+      if (candidate.data.name.trim().toLowerCase() == query) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  Future<_DuplicateNameAction> _showDuplicateNameSheet(
+    BuildContext context, {
+    required PersonEntity duplicate,
+  }) async {
+    final buttonResult = await showActionSheet(
+      context: context,
+      title: pendingTranslation(
+        'A person named "${duplicate.data.name.trim()}" already exists',
+      ),
+      body: pendingTranslation("Merge the new face cluster into the existing person or create another person with the same name?"),
+      buttons: [
+        ButtonWidget(
+          buttonType: ButtonType.neutral,
+          labelText: pendingTranslation("Merge into existing"),
+          isInAlert: true,
+          buttonAction: ButtonAction.first,
+          shouldStickToDarkTheme: true,
+        ),
+        ButtonWidget(
+          buttonType: ButtonType.secondary,
+          labelText: pendingTranslation("Create anyway"),
+          isInAlert: true,
+          buttonAction: ButtonAction.second,
+          shouldStickToDarkTheme: true,
+        ),
+        ButtonWidget(
+          buttonType: ButtonType.secondary,
+          labelText: context.strings.cancel,
+          isInAlert: true,
+          buttonAction: ButtonAction.cancel,
+          shouldStickToDarkTheme: true,
+        ),
+      ],
+    );
+    final action = buttonResult?.action;
+    if (action == ButtonAction.first) {
+      return _DuplicateNameAction.merge;
+    } else if (action == ButtonAction.second) {
+      return _DuplicateNameAction.createAnyway;
+    }
+    return _DuplicateNameAction.cancel;
   }
 
   bool get changed => widget.isEditing

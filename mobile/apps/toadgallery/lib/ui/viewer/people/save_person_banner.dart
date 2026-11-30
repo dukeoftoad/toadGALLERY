@@ -25,24 +25,30 @@ class SavePersonBanner extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: MenuItemWidgetNew(
-        title: text,
-        subText: subText,
-        titleMaxLines: 1,
-        subTextMaxLines: 1,
-        subTextStyle: textTheme.miniMuted,
-        titleToSubTextSpacing: 4,
-        leadingIconSize: 36,
-        leadingIconWidget: SizedBox.square(
-          dimension: 36,
-          child: FaceThumbnailSquircleClip(child: faceWidget),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: colorScheme.strokeMuted),
         ),
-        trailingWidget: SizedBox(
-          width: 48,
-          child: Icon(Icons.chevron_right, color: colorScheme.textBase),
+        child: MenuItemWidgetNew(
+          title: text,
+          subText: subText,
+          titleMaxLines: 1,
+          subTextMaxLines: 1,
+          subTextStyle: textTheme.miniMuted,
+          titleToSubTextSpacing: 4,
+          leadingIconSize: 36,
+          leadingIconWidget: SizedBox.square(
+            dimension: 36,
+            child: FaceThumbnailSquircleClip(child: faceWidget),
+          ),
+          trailingWidget: SizedBox(
+            width: 48,
+            child: Icon(Icons.chevron_right, color: colorScheme.textBase),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          onTap: onTap,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        onTap: onTap,
       ),
     );
   }

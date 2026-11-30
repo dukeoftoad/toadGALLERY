@@ -38,6 +38,24 @@ const Set<String> _rawImageExtensions = {
 bool isRawImageExtension(String extension) =>
     _rawImageExtensions.contains(extension.toLowerCase());
 
+bool isRawImageFileName(String fileName) {
+  if (fileName.isEmpty || !fileName.contains(".")) {
+    return false;
+  }
+  return isRawImageExtension(fileName.split(".").last);
+}
+
+const Set<String> _jpegImageExtensions = {"jpg", "jpeg"};
+
+bool isJpegImageFileName(String fileName) {
+  if (fileName.isEmpty || !fileName.contains(".")) {
+    return false;
+  }
+  return _jpegImageExtensions.contains(
+    fileName.split(".").last.toLowerCase(),
+  );
+}
+
 Future<Size> getImageSize(ImageProvider imageProvider) {
   final completer = Completer<Size>();
   final imageStream = imageProvider.resolve(const ImageConfiguration());

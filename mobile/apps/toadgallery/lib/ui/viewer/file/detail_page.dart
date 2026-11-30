@@ -28,6 +28,7 @@ import 'package:toadgallery/module/download/file.dart';
 import "package:toadgallery/module/download/thumbnail.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/collections_service.dart";
+import "package:toadgallery/services/raw_jpeg_pairing_service.dart";
 import "package:toadgallery/states/detail_page_state.dart";
 import "package:toadgallery/theme/colors.dart";
 import "package:toadgallery/theme/ente_theme.dart";
@@ -48,6 +49,7 @@ import "package:toadgallery/ui/viewer/file/ocr/inline_text_detection.dart";
 import "package:toadgallery/ui/viewer/file/panorama_viewer_screen.dart";
 import "package:toadgallery/ui/viewer/file/qr_code_detection_helper.dart";
 import "package:toadgallery/ui/viewer/file/qr_code_highlight_overlay.dart";
+import "package:toadgallery/ui/viewer/file/raw_jpeg_pair_switch.dart";
 import "package:toadgallery/ui/viewer/file/video_control/gallery_video_controls.dart";
 import "package:toadgallery/ui/viewer/file/video_stream_change.dart";
 import 'package:toadgallery/ui/viewer/gallery/gallery.dart';
@@ -639,6 +641,47 @@ class _BodyState extends State<_Body> {
                     },
                   ),
                 ),
+              if (widget.config.mode == DetailPageMode.full && !isGuestView)
+                ValueListenableBuilder(
+                  valueListenable: _selectedIndexNotifier,
+                  builder: (BuildContext context, int selectedIndex, _) {
+                    final file = _files![selectedIndex];
+                    final EnteFile? twin = RawJpegPairingService.instance
+                        .pairedTwinOf(file);
+                    if (twin == null) {
+                      return const SizedBox.shrink();
+                    }
+                    final fullScreenNotifier = InheritedDetailPageState.of(
+                      context,
+                    ).enableFullScreenNotifier;
+                    return ValueListenableBuilder<bool>(
+                      valueListenable: fullScreenNotifier,
+                      builder: (context, isFullScreen, child) {
+                        return IgnorePointer(
+                          ignoring: isFullScreen,
+                          child: AnimatedOpacity(
+                            opacity: isFullScreen ? 0 : 1,
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeInOut,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: _shouldShowFilmstrip ? 176 : 104,
+                          ),
+                          child: RawJpegPairSwitchChip(
+                            currentFile: file,
+                            onSwitchToTwin: () => _switchToPairTwin(file, twin),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               if (_shouldShowFilmstrip)
                 ValueListenableBuilder(
                   valueListenable: _selectedIndexNotifier,
@@ -885,6 +928,30 @@ class _BodyState extends State<_Body> {
     Bus.instance.fire(GuestViewEvent(isGuestView, swipeLocked));
     _updateSharedCollectionState(file);
     _evaluateQrIfEligible(file);
+  }
+
+  /// RAW+JPEG pairs: jump to the twin when it is part of the current viewer
+  /// list, otherwise replace this page with a two-file viewer so users can
+  /// flip between the RAW and its JPEG sibling.
+  void _switchToPairTwin(EnteFile file, EnteFile twin) {
+    if (_files == null) return;
+    final int twinIndex = _indexOfFile(twin);
+    if (twinIndex >= 0) {
+      if (!_pageController.hasClients) return;
+      _filmstripCoordinator.reset();
+      _pageController.jumpToPage(twinIndex);
+      return;
+    }
+    if (!mounted) return;
+    replacePage(
+      context,
+      DetailPage(
+        widget.config.copyWith(
+          files: [file, twin],
+          selectedIndex: 1,
+        ),
+      ),
+    );
   }
 
   Future<void> _onFileRemoved(EnteFile file) async {

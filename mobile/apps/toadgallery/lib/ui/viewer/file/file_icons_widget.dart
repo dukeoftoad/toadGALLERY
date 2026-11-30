@@ -50,6 +50,52 @@ class LivePhotoOverlayIcon extends StatelessWidget {
   }
 }
 
+class RawImageOverlayIcon extends StatelessWidget {
+  const RawImageOverlayIcon({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        double inset = 4;
+        double fontSize = 9;
+        if (constraints.hasBoundedWidth) {
+          final double w = constraints.maxWidth;
+          if (w > 120) {
+            fontSize = 10;
+          } else if (w < 75) {
+            inset = 3;
+            fontSize = 8;
+          }
+        }
+        return Align(
+          alignment: Alignment.bottomRight,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: inset, right: inset),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                "RAW",
+                style: TextStyle(
+                  fontSize: fontSize,
+                  height: 1.2,
+                  letterSpacing: 0.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class VideoOverlayIcon extends StatelessWidget {
   const VideoOverlayIcon({super.key});
 

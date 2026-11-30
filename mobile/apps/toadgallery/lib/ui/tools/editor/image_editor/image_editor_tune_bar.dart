@@ -10,6 +10,7 @@ import 'package:pro_image_editor/pro_image_editor.dart';
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_adjust_slider.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_configs_mixin.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_constants.dart";
+import "package:toadgallery/ui/tools/editor/image_editor/image_editor_histogram_overlay.dart";
 
 class ImageEditorTuneBar extends StatefulWidget with SimpleConfigsAccess {
   const ImageEditorTuneBar({
@@ -46,11 +47,16 @@ class _ImageEditorTuneBarState extends State<ImageEditorTuneBar>
       } else if (_lastValues.containsKey(index)) {
         tuneEditor.onChanged(_lastValues[index]!);
       }
+      _refreshHistogram();
     } else {
       tuneEditor.setState(() {
         tuneEditor.selectedIndex = index;
       });
     }
+  }
+
+  void _refreshHistogram() {
+    EditorHistogramScope.maybeOf(context)?.requestRefresh();
   }
 
   @override
@@ -114,7 +120,10 @@ class _ImageEditorTuneBarState extends State<ImageEditorTuneBar>
                     min: activeOption.min,
                     max: activeOption.max,
                     value: activeMatrix.value,
-                    onChanged: tuneEditor.onChanged,
+                    onChanged: (value) {
+                      tuneEditor.onChanged(value);
+                      _refreshHistogram();
+                    },
                   );
                 },
               ),

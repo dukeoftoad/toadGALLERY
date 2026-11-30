@@ -36,6 +36,7 @@ import 'package:toadgallery/ui/viewer/gallery/state/selection_state.dart';
 import 'package:toadgallery/utils/dialog_util.dart';
 import 'package:toadgallery/utils/image_util.dart';
 import "package:toadgallery/utils/ram_check_util.dart";
+import 'package:toadgallery/utils/raw/raw_preview.dart';
 
 class ZoomableImage extends StatefulWidget {
   final EnteFile photo;
@@ -879,12 +880,31 @@ class _ZoomableImageState extends State<ZoomableImage> {
     Object unsupportedErr, {
     bool skipRustDecoder = false,
   }) async {
-    // FlutterImageCompress crashes on RAW files. Show the thumbnail instead.
+    // FlutterImageCompress crashes on RAW files. Render the embedded JPEG
+    // preview that cameras store inside the RAW container instead.
     if (_isRawFile()) {
       _logger.info(
-        "Skipping compression for RAW file ${_photo.displayName}, using thumbnail fallback",
+        "RAW file ${_photo.displayName}: rendering embedded preview",
       );
       _convertToSupportedFormat = true;
+      final Uint8List? previewBytes = await getRawPreviewForEnteFile(_photo);
+      if (!mounted) return;
+      if (previewBytes != null) {
+        final imageProvider = MemoryImage(previewBytes);
+        final displayError = await _precacheImageError(imageProvider);
+        if (!mounted) return;
+        if (displayError == null) {
+          await _updateViewWithFinalImage(imageProvider, file);
+          return;
+        }
+        _logger.warning(
+          "Failed to decode RAW preview for ${_photo.displayName}: $displayError",
+        );
+      } else {
+        _logger.info(
+          "No embedded preview found for RAW file ${_photo.displayName}",
+        );
+      }
       _showThumbnailFallback();
       return;
     }

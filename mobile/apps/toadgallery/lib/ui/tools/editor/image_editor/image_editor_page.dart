@@ -26,6 +26,7 @@ import "package:toadgallery/ui/components/action_sheet_widget.dart";
 import "package:toadgallery/ui/components/buttons/button_widget.dart";
 import "package:toadgallery/ui/components/models/button_type.dart";
 import "package:toadgallery/ui/notification/toast.dart";
+import "package:toadgallery/ui/tools/editor/image_editor/image_editor_adjust_slider.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_app_bar.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_constants.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_crop_rotate.dart";
@@ -68,6 +69,7 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
   final _layerScaleRotate = ImageEditorLayerScaleRotate();
   SubEditor? _activeSubEditor;
   bool _showHistogram = false;
+  bool _showOriginal = false;
   final _logger = Logger("ImageEditor");
 
   Future<Uint8List> compressImage(Uint8List bytes) async {
@@ -273,6 +275,8 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
         backgroundColor: colors.backgroundBase,
         body: EditorHistogramScope(
           requestRefresh: () => _histogramOverlayKey.currentState?.refresh(),
+          captureCurrentImage: () async =>
+              editorKey.currentState?.captureEditorImage(),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -365,6 +369,7 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
                   SubEditorMode.cropRotate,
                   SubEditorMode.filter,
                   SubEditorMode.tune,
+                  SubEditorMode.blur,
                   SubEditorMode.paint,
                   SubEditorMode.text,
                   SubEditorMode.emoji,
@@ -516,7 +521,18 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
                         onChangeEnd,
                       ) => ReactiveWidget(
                         builder: (context) {
-                          return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                            ),
+                            child: ImageEditorAdjustSlider(
+                              min: 0,
+                              max: 1,
+                              value: editorState.filterOpacity,
+                              onChanged: onChanged,
+                              onChangeEnd: onChangeEnd,
+                            ),
+                          );
                         },
                         stream: rebuildStream,
                       ),
@@ -614,6 +630,24 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
             ),
           ),
         ),
+              if (_showOriginal)
+                Positioned.fill(
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    // Release anywhere dismisses, in case the finger slides
+                    // off the compare button while holding.
+                    onPointerUp: (_) => setState(() => _showOriginal = false),
+                    onPointerCancel: (_) =>
+                        setState(() => _showOriginal = false),
+                    child: ColoredBox(
+                      color: colors.backgroundBase,
+                      child: Image.memory(
+                        widget.imageBytes,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
               if (_showHistogram)
                 Positioned(
                   top: 108,
@@ -629,6 +663,11 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
                 top: 108,
                 left: 12,
                 child: _buildHistogramToggle(context),
+              ),
+              Positioned(
+                top: 156,
+                left: 12,
+                child: _buildCompareButton(context),
               ),
             ],
           ),
@@ -664,6 +703,33 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
               size: 20,
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Press-and-hold to reveal the untouched original for a quick
+  /// before/after comparison of the current edits.
+  Widget _buildCompareButton(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => setState(() => _showOriginal = true),
+      onPointerUp: (_) => setState(() => _showOriginal = false),
+      onPointerCancel: (_) => setState(() => _showOriginal = false),
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.45),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: Colors.white.withValues(alpha: _showOriginal ? 0.9 : 0.2),
+            width: 1.5,
+          ),
+        ),
+        child: const Icon(
+          Icons.compare,
+          color: Colors.white,
+          size: 20,
         ),
       ),
     );

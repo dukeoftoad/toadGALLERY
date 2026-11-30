@@ -6,13 +6,16 @@ import 'package:flutter/material.dart';
 import "package:toadgallery/ui/components/image_histogram_widget.dart";
 
 /// Scope that lets the editor bars (tune / filter) ask the histogram overlay
-/// to recompute after an adjustment changes the image.
+/// to recompute after an adjustment changes the image, and lets one-tap tools
+/// (e.g. auto-enhance) capture the editor's current output.
 class EditorHistogramScope extends InheritedWidget {
   final void Function() requestRefresh;
+  final Future<Uint8List?> Function()? captureCurrentImage;
 
   const EditorHistogramScope({
     super.key,
     required this.requestRefresh,
+    this.captureCurrentImage,
     required super.child,
   });
 

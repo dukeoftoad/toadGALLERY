@@ -288,6 +288,49 @@ class PersonSearchExample extends StatelessWidget {
                   ),
                   if (isPinnedPerson)
                     const Positioned(left: 8, bottom: 8, child: PinnedBadge()),
+                  if (isCluster) ...[
+                    // Unnamed clusters are action tiles: outline the avatar
+                    // and mark it with an add badge so the naming flow reads
+                    // as a clear, tappable unit.
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: faceThumbnailSquircleBorderRadius(
+                              size,
+                            ),
+                            border: Border.all(
+                              color: getEnteColorScheme(context).strokeMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 4,
+                      bottom: 4,
+                      child: IgnorePointer(
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: getEnteColorScheme(context).primary500,
+                            border: Border.all(
+                              color:
+                                  getEnteColorScheme(context).backgroundColour,
+                              width: 2,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.add,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
               isCluster
@@ -325,15 +368,9 @@ class PersonSearchExample extends StatelessWidget {
                                 );
                               }
                             },
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 6, bottom: 0),
-                              child: Text(
-                                context.strings.addName,
-                                maxLines: 1,
-                                textAlign: TextAlign.center,
-                                overflow: TextOverflow.ellipsis,
-                                style: getEnteTextTheme(context).small,
-                              ),
+                            child: const Padding(
+                              padding: EdgeInsets.only(top: 6, bottom: 0),
+                              child: _AddNameChip(),
                             ),
                           )
                   : Padding(
@@ -375,6 +412,35 @@ class _PersonLabel extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AddNameChip extends StatelessWidget {
+  const _AddNameChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = getEnteColorScheme(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.strokeMuted),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.add, size: 13, color: colors.textBase),
+          const SizedBox(width: 4),
+          Text(
+            context.strings.addName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: getEnteTextTheme(context).small,
+          ),
+        ],
       ),
     );
   }

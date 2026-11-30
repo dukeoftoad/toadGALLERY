@@ -82,8 +82,8 @@ class ImageEditorMainBottomBarState extends State<ImageEditorMainBottomBar>
                   padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minWidth: min(constraints.maxWidth - 2 * Spacing.sm, 600),
-                      maxWidth: 600,
+                      minWidth: min(constraints.maxWidth - 2 * Spacing.sm, 640),
+                      maxWidth: 640,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

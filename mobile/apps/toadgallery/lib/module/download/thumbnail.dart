@@ -24,6 +24,8 @@ import 'package:toadgallery/module/download/file.dart';
 import "package:toadgallery/module/download/file_url.dart";
 import "package:toadgallery/services/collections_service.dart";
 import "package:toadgallery/utils/file_key.dart";
+import 'package:toadgallery/utils/image_util.dart';
+import 'package:toadgallery/utils/raw/raw_preview.dart';
 import 'package:uuid/uuid.dart';
 
 final _logger = Logger("ThumbnailUtil");
@@ -204,15 +206,43 @@ Future<Uint8List?> getThumbnailFromLocal(
     return file.getAsset.then((asset) async {
       // asset.exists may return false for files in the android device trash
       if (asset == null || !(await asset.exists || file.isDeviceTrash)) {
-        return null;
+        return _rawPreviewThumbnailFallback(file, size);
       }
-      return asset
-          .thumbnailDataWithSize(ThumbnailSize(size, size), quality: quality)
-          .then((data) {
-            ThumbnailInMemoryLruCache.put(file, data, size);
-            return data;
-          });
+      Uint8List? data;
+      try {
+        data = await asset.thumbnailDataWithSize(
+          ThumbnailSize(size, size),
+          quality: quality,
+        );
+      } catch (e, s) {
+        _logger.warning("Failed to generate asset thumbnail", e, s);
+      }
+      if (data == null) {
+        // Flutter cannot decode camera RAW containers; fall back to the
+        // embedded JPEG preview stored inside the RAW file.
+        return _rawPreviewThumbnailFallback(file, size);
+      }
+      ThumbnailInMemoryLruCache.put(file, data, size);
+      return data;
     });
+  }
+}
+
+Future<Uint8List?> _rawPreviewThumbnailFallback(EnteFile file, int size) async {
+  if (!isRawImageFileName(file.displayName)) {
+    return null;
+  }
+  final Uint8List? preview = await getRawPreviewForEnteFile(file);
+  if (preview == null) {
+    return null;
+  }
+  try {
+    final Uint8List data = await compressThumbnailToSizeLimit(preview);
+    ThumbnailInMemoryLruCache.put(file, data, size);
+    return data;
+  } catch (e, s) {
+    _logger.warning("Failed to compress RAW preview thumbnail", e, s);
+    return preview;
   }
 }
 
@@ -229,6 +259,9 @@ Future<Uint8List?> getThumbnailFromInAppCacheFile(EnteFile file) async {
       _logger.warning('Failed to generate video thumbnail', e);
       return null;
     }
+  }
+  if (isRawImageFileName(file.displayName)) {
+    return _rawPreviewThumbnailFallback(file, thumbnailLargeSize);
   }
   return compressThumbnailToSizeLimit(await localFile.readAsBytes());
 }

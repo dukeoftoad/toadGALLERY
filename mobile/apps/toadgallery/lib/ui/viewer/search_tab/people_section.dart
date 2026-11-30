@@ -368,9 +368,9 @@ class PersonSearchExample extends StatelessWidget {
                                 );
                               }
                             },
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 6, bottom: 0),
-                              child: const _AddNameChip(),
+                            child: const Padding(
+                              padding: EdgeInsets.only(top: 6, bottom: 0),
+                              child: _AddNameChip(),
                             ),
                           )
                   : Padding(

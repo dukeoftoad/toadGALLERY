@@ -632,7 +632,7 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
         ),
               if (_showOriginal)
                 Positioned.fill(
-                  child: GestureDetector(
+                  child: Listener(
                     behavior: HitTestBehavior.opaque,
                     // Release anywhere dismisses, in case the finger slides
                     // off the compare button while holding.

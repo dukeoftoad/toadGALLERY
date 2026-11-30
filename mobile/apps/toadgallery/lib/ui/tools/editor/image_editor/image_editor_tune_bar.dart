@@ -1,12 +1,15 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import "package:ente_components/ente_components.dart";
 import "package:ente_components/hugeicons.dart";
+import "package:ente_strings/ente_strings.dart";
 import 'package:flutter/material.dart';
 import "package:flutter/services.dart";
 import "package:flutter_svg/svg.dart";
 import 'package:pro_image_editor/core/mixins/converted_configs.dart';
 import 'package:pro_image_editor/pro_image_editor.dart';
+import "package:toadgallery/ui/components/image_histogram_widget.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_adjust_slider.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_configs_mixin.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_constants.dart";
@@ -37,6 +40,7 @@ class _ImageEditorTuneBarState extends State<ImageEditorTuneBar>
   TuneEditorState get tuneEditor => widget.editor;
 
   final Map<int, double> _lastValues = {};
+  bool _autoEnhancing = false;
 
   void _handleTuneItemTap(int index) {
     if (tuneEditor.selectedIndex == index) {
@@ -57,6 +61,114 @@ class _ImageEditorTuneBarState extends State<ImageEditorTuneBar>
 
   void _refreshHistogram() {
     EditorHistogramScope.maybeOf(context)?.requestRefresh();
+  }
+
+  /// One-tap auto-enhance: captures the editor's current output, analyses its
+  /// histogram and routes exposure/brightness/contrast/saturation corrections
+  /// through the same code path a slider drag uses (one undo snapshot, live
+  /// matrix updates, history screenshot).
+  Future<void> _applyAutoEnhance() async {
+    if (_autoEnhancing) return;
+    _autoEnhancing = true;
+    try {
+      final Uint8List? bytes = await EditorHistogramScope.maybeOf(
+        context,
+      )?.captureCurrentImage?.call();
+      if (bytes == null || bytes.isEmpty || !mounted) return;
+      final ImageHistogramData? data = await computeImageHistogramFromBytes(
+        bytes,
+        useCache: false,
+      );
+      if (data == null || !mounted) return;
+      final corrections = _autoEnhanceCorrections(data);
+      if (corrections.isNotEmpty) {
+        _applyCorrections(corrections);
+      }
+    } finally {
+      _autoEnhancing = false;
+    }
+  }
+
+  /// Resets every tune adjustment to neutral while keeping undo available.
+  void _resetAll() {
+    final bool anyValue = tuneEditor.tuneAdjustmentMatrix.any(
+      (item) => item.value != 0,
+    );
+    if (!anyValue) return;
+    _applyCorrections({
+      for (final item in tuneEditor.tuneAdjustmentList) item.id: 0,
+    });
+  }
+
+  void _applyCorrections(Map<String, double> corrections) {
+    tuneEditor.onChangedStart(0);
+    final int originalSelected = tuneEditor.selectedIndex;
+    for (final entry in corrections.entries) {
+      final int index = tuneEditor.tuneAdjustmentList.indexWhere(
+        (item) => item.id == entry.key,
+      );
+      if (index == -1) continue;
+      tuneEditor.setState(() {
+        tuneEditor.selectedIndex = index;
+      });
+      tuneEditor.onChanged(entry.value);
+    }
+    tuneEditor.setState(() {
+      tuneEditor.selectedIndex = originalSelected;
+    });
+    tuneEditor.onChangedEnd(0);
+    _refreshHistogram();
+  }
+
+  /// Derives gentle, bounded corrections from the luminance histogram:
+  /// lifts underexposed midtones, stretches a compressed tonal range and
+  /// adds saturation to washed-out images.
+  Map<String, double> _autoEnhanceCorrections(ImageHistogramData data) {
+    if (data.sampleCount == 0) return {};
+
+    double percentile(double fraction) {
+      final int target = (data.sampleCount * fraction).round();
+      int acc = 0;
+      for (int i = 0; i < data.luma.length; i++) {
+        acc += data.luma[i];
+        if (acc >= target) return i / (data.luma.length - 1);
+      }
+      return 1.0;
+    }
+
+    double channelMean(Int32List bins) {
+      int sum = 0;
+      for (int i = 0; i < bins.length; i++) {
+        sum += bins[i] * i;
+      }
+      return sum / data.sampleCount / 255;
+    }
+
+    final double p2 = percentile(0.02);
+    final double p50 = percentile(0.50);
+    final double p98 = percentile(0.98);
+    final double spread = p98 - p2;
+    final double rMean = channelMean(data.red);
+    final double gMean = channelMean(data.green);
+    final double bMean = channelMean(data.blue);
+    final double channelSpread =
+        max(max(rMean, gMean), bMean) - min(min(rMean, gMean), bMean);
+
+    final corrections = <String, double>{};
+
+    if (p50 < 0.42 && p98 < 0.985) {
+      corrections['exposure'] = ((0.45 - p50) * 0.8).clamp(0.05, 0.45);
+    }
+    if (p50 < 0.4) {
+      corrections['brightness'] = ((0.5 - p50) * 0.3).clamp(0.04, 0.3);
+    }
+    if (spread < 0.82) {
+      corrections['contrast'] = ((0.86 - spread) * 0.5).clamp(0.05, 0.4);
+    }
+    if (channelSpread < 0.035 && spread > 0.3) {
+      corrections['saturation'] = 0.12;
+    }
+    return corrections;
   }
 
   @override
@@ -88,22 +200,35 @@ class _ImageEditorTuneBarState extends State<ImageEditorTuneBar>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   mainAxisSize: MainAxisSize.min,
-                  children: List.generate(
-                    tuneEditor.tuneAdjustmentMatrix.length,
-                    (index) {
-                      final item = tuneEditor.tuneAdjustmentList[index];
-                      return TuneItem(
-                        id: item.id,
-                        icon: item.icon,
-                        label: item.label,
-                        isSelected: tuneEditor.selectedIndex == index,
-                        value: tuneEditor.tuneAdjustmentMatrix[index].value,
-                        max: item.max,
-                        min: item.min,
-                        onTap: () => _handleTuneItemTap(index),
-                      );
-                    },
-                  ),
+                  children: [
+                    _buildTuneActionButton(
+                      hugeIcon: HugeIcons.strokeRoundedMagicWand01,
+                      label: pendingTranslation("Auto"),
+                      isLoading: _autoEnhancing,
+                      onTap: _applyAutoEnhance,
+                    ),
+                    _buildTuneActionButton(
+                      hugeIcon: HugeIcons.strokeRoundedRefresh,
+                      label: pendingTranslation("Reset"),
+                      onTap: _resetAll,
+                    ),
+                    ...List.generate(
+                      tuneEditor.tuneAdjustmentMatrix.length,
+                      (index) {
+                        final item = tuneEditor.tuneAdjustmentList[index];
+                        return TuneItem(
+                          id: item.id,
+                          icon: item.icon,
+                          label: item.label,
+                          isSelected: tuneEditor.selectedIndex == index,
+                          value: tuneEditor.tuneAdjustmentMatrix[index].value,
+                          max: item.max,
+                          min: item.min,
+                          onTap: () => _handleTuneItemTap(index),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -127,6 +252,57 @@ class _ImageEditorTuneBarState extends State<ImageEditorTuneBar>
                   );
                 },
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  /// Circular action button (Auto / Reset) styled like the tune items so the
+  /// row reads as one control group.
+  Widget _buildTuneActionButton({
+    required List<List<dynamic>> hugeIcon,
+    required String label,
+    required VoidCallback onTap,
+    bool isLoading = false,
+  }) {
+    final colors = context.componentColors;
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 90,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colors.fillLight,
+                border: Border.all(color: colors.fillLight, width: 2),
+              ),
+              child: isLoading
+                  ? Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colors.primary,
+                      ),
+                    )
+                  : HugeIcon(
+                      icon: hugeIcon,
+                      color: colors.iconColor,
+                      size: 22,
+                    ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyles.body.copyWith(color: colors.textBase),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

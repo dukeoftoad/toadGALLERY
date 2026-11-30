@@ -175,6 +175,72 @@ final filterList = [
       ColorFilterAddons.saturation(0.1),
     ],
   ),
+  // "Toad Looks": LUT-style grade presets. Each preset chains matrix
+  // helpers in order, the same way stacked 3D-LUT layers compose.
+  FilterModel(
+    name: 'Cinema',
+    filters: [
+      ColorFilterAddons.rgbScale(1.07, 1.0, 0.92),
+      ColorFilterAddons.contrast(0.10),
+      ColorFilterAddons.saturation(0.15),
+    ],
+  ),
+  FilterModel(
+    name: 'Golden',
+    filters: [
+      ColorFilterAddons.rgbScale(1.09, 1.02, 0.86),
+      ColorFilterAddons.brightness(0.05),
+      ColorFilterAddons.saturation(0.08),
+    ],
+  ),
+  FilterModel(
+    name: 'Nordic',
+    filters: [
+      ColorFilterAddons.rgbScale(0.94, 1.0, 1.08),
+      ColorFilterAddons.contrast(0.08),
+      ColorFilterAddons.brightness(0.03),
+    ],
+  ),
+  FilterModel(
+    name: 'Ink',
+    filters: [
+      ColorFilterAddons.grayscale(),
+      ColorFilterAddons.contrast(0.25),
+    ],
+  ),
+  FilterModel(
+    name: 'Faded',
+    filters: [
+      ColorFilterAddons.sepia(0.18),
+      ColorFilterAddons.contrast(-0.10),
+      ColorFilterAddons.brightness(0.05),
+      ColorFilterAddons.saturation(-0.10),
+    ],
+  ),
+  FilterModel(
+    name: 'Drama',
+    filters: [
+      ColorFilterAddons.contrast(0.30),
+      ColorFilterAddons.saturation(-0.12),
+      ColorFilterAddons.brightness(-0.04),
+    ],
+  ),
+  FilterModel(
+    name: 'HDR',
+    filters: [
+      ColorFilterAddons.saturation(0.22),
+      ColorFilterAddons.contrast(0.16),
+      ColorFilterAddons.rgbScale(1.02, 1.02, 1.02),
+    ],
+  ),
+  FilterModel(
+    name: 'Candy',
+    filters: [
+      ColorFilterAddons.saturation(0.30),
+      ColorFilterAddons.brightness(0.05),
+      _previousColorOverlay(255, 120, 180, 0.06),
+    ],
+  ),
 ];
 
 class ImageEditorFilterBar extends StatefulWidget {

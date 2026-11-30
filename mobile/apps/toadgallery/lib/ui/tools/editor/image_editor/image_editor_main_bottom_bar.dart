@@ -118,6 +118,20 @@ class ImageEditorMainBottomBarState extends State<ImageEditorMainBottomBar>
                           },
                         ),
                         CircularIconButton(
+                          hugeIcon: HugeIcons.strokeRoundedDroplet,
+                          label: pendingTranslation("Blur"),
+                          onTap: () async {
+                            await widget.imageReady;
+                            if (!mounted ||
+                                !widget.editor.mounted ||
+                                ModalRoute.of(context)?.isCurrent != true ||
+                                widget.editor.isSubEditorOpen) {
+                              return;
+                            }
+                            widget.editor.openBlurEditor();
+                          },
+                        ),
+                        CircularIconButton(
                           hugeIcon: HugeIcons.strokeRoundedPaintBrush01,
                           label: context.strings.draw,
                           onTap: () {

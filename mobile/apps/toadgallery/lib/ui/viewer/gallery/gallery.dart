@@ -281,7 +281,7 @@ class GalleryState extends State<Gallery> with WidgetsBindingObserver {
         });
       });
     }
-    _tabDoubleTapEvent = Bus.instance.on<TabDoubleTapEvent>().listen ((
+    _tabDoubleTapEvent = Bus.instance.on<TabDoubleTapEvent>().listen((
       event,
     ) async {
       // todo: Assign ID to Gallery and fire generic event with ID &

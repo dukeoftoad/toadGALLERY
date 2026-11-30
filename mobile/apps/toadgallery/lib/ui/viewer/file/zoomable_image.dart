@@ -35,8 +35,8 @@ import 'package:toadgallery/ui/viewer/file/thumbnail_widget.dart';
 import 'package:toadgallery/ui/viewer/gallery/state/selection_state.dart';
 import 'package:toadgallery/utils/dialog_util.dart';
 import 'package:toadgallery/utils/image_util.dart';
-import 'package:toadgallery/utils/raw/raw_preview.dart';
 import "package:toadgallery/utils/ram_check_util.dart";
+import 'package:toadgallery/utils/raw/raw_preview.dart';
 
 class ZoomableImage extends StatefulWidget {
   final EnteFile photo;

@@ -261,7 +261,7 @@ class _BodyState extends State<_Body> {
               identity.fileType == FileType.livePhoto),
     );
     _imagePageReadinessRegistration = _registerImagePageReadiness;
-    _guestViewEventSubscription = Bus.instance.on<GuestViewEvent>().listen ((
+    _guestViewEventSubscription = Bus.instance.on<GuestViewEvent>().listen((
       event,
     ) {
       if (isGuestView == event.isGuestView &&

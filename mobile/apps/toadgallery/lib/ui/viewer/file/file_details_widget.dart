@@ -24,6 +24,7 @@ import "package:toadgallery/module/metadata/exif.dart";
 import "package:toadgallery/module/metadata/video.dart";
 import "package:toadgallery/service_locator.dart";
 import "package:toadgallery/services/file_magic_service.dart";
+import "package:toadgallery/services/raw_jpeg_pairing_service.dart";
 import 'package:toadgallery/ui/viewer/file/file_caption_widget.dart';
 import "package:toadgallery/ui/viewer/file_details/added_by_widget.dart";
 import "package:toadgallery/ui/viewer/file_details/albums_item_widget.dart";
@@ -31,9 +32,11 @@ import "package:toadgallery/ui/viewer/file_details/creation_time_item_widget.dar
 import 'package:toadgallery/ui/viewer/file_details/exif_item_widgets.dart';
 import "package:toadgallery/ui/viewer/file_details/file_info_faces_item_widget.dart";
 import "package:toadgallery/ui/viewer/file_details/file_properties_item_widget.dart";
+import "package:toadgallery/ui/viewer/file_details/histogram_pair_items.dart";
 import "package:toadgallery/ui/viewer/file_details/location_tags_widget.dart";
 import "package:toadgallery/ui/viewer/file_details/preview_properties_item_widget.dart";
 import "package:toadgallery/ui/viewer/file_details/video_exif_item.dart";
+import "package:toadgallery/utils/raw/raw_preview.dart";
 
 class FileDetailsWidget extends StatefulWidget {
   final EnteFile file;
@@ -68,6 +71,7 @@ class _FileDetailsWidgetState extends State<FileDetailsWidget> {
   final ValueNotifier<Map<String, IfdTag>?> _exifNotifier = ValueNotifier(null);
   final ValueNotifier<bool> hasLocationData = ValueNotifier(false);
   final Logger _logger = Logger("_FileDetailsWidgetState");
+  final ValueNotifier<Uint8List?> _histogramBytesNotifier = ValueNotifier(null);
   final ValueNotifier<FFProbeProps?> _videoMetadataNotifier = ValueNotifier(
     null,
   );
@@ -120,6 +124,13 @@ class _FileDetailsWidgetState extends State<FileDetailsWidget> {
       getExif(widget.file).then((exif) {
         _exifNotifier.value = exif;
       });
+      if (_isImage) {
+        loadHistogramSourceBytes(widget.file).then((bytes) {
+          if (mounted) {
+            _histogramBytesNotifier.value = bytes;
+          }
+        });
+      }
     }
 
     super.initState();
@@ -142,6 +153,7 @@ class _FileDetailsWidgetState extends State<FileDetailsWidget> {
   void dispose() {
     _exifNotifier.dispose();
     hasLocationData.dispose();
+    _histogramBytesNotifier.dispose();
     _videoMetadataNotifier.dispose();
     _peopleChangedEvent.cancel();
     super.dispose();
@@ -224,7 +236,17 @@ class _FileDetailsWidgetState extends State<FileDetailsWidget> {
     }
 
     if (_isImage && !file.isDeviceTrash) {
+      final EnteFile? pairTwin = RawJpegPairingService.instance
+          .pairedTwinOf(file);
       fileDetailsTiles.addAll([
+        ValueListenableBuilder(
+          valueListenable: _histogramBytesNotifier,
+          builder: (context, Uint8List? bytes, _) =>
+              bytes == null || bytes.isEmpty
+              ? const SizedBox.shrink()
+              : HistogramItemWidget(bytes: bytes, cacheKey: file.tag),
+        ),
+        const SizedBox(height: Spacing.xxl),
         MenuGroupComponent(
           items: [
             if (hasPreview)
@@ -234,6 +256,8 @@ class _FileDetailsWidgetState extends State<FileDetailsWidget> {
                 _exifData,
                 _currentUserID,
               ),
+            if (pairTwin != null)
+              PairedFileInfoItemWidget(file: file, twin: pairTwin),
             ValueListenableBuilder(
               valueListenable: _exifNotifier,
               builder: (context, _, _) =>

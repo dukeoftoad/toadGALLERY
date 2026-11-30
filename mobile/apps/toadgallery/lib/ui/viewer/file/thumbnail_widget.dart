@@ -29,6 +29,7 @@ import 'package:toadgallery/ui/viewer/gallery/component/group/type.dart';
 import 'package:toadgallery/ui/viewer/gallery/state/gallery_context_state.dart';
 import 'package:toadgallery/ui/viewer/gallery/state/selection_state.dart';
 import "package:toadgallery/utils/avatar_util.dart";
+import "package:toadgallery/utils/image_util.dart";
 
 class ThumbnailWidget extends StatefulWidget {
   final EnteFile file;
@@ -39,6 +40,7 @@ class ThumbnailWidget extends StatefulWidget {
   final bool shouldShowSyncStatus;
   final bool showFavForAlbumOnly;
   final bool shouldShowLivePhotoOverlay;
+  final bool shouldShowRawBadge;
   final Duration? diskLoadDeferDuration;
   final Duration? serverLoadDeferDuration;
   final int thumbnailSize;
@@ -62,6 +64,7 @@ class ThumbnailWidget extends StatefulWidget {
     this.rawThumbnail = false,
     this.shouldShowSyncStatus = true,
     this.shouldShowLivePhotoOverlay = false,
+    this.shouldShowRawBadge = false,
     this.showFavForAlbumOnly = false,
     this.shouldShowOwnerAvatar = false,
     this.ownerAvatarType = AvatarType.small,
@@ -224,6 +227,11 @@ class _ThumbnailWidgetState extends State<ThumbnailWidget> {
           widget.shouldShowLivePhotoOverlay &&
           widget.file.isLiveOrMotionPhoto) {
         contentChildren.add(const LivePhotoOverlayIcon());
+      }
+      if (widget.shouldShowRawBadge &&
+          widget.file.fileType != FileType.video &&
+          isRawImageFileName(widget.file.displayName)) {
+        contentChildren.add(const RawImageOverlayIcon());
       }
       if (shouldShowOwnerAvatar) {
         if (!widget.file.isOwner) {

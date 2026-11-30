@@ -88,7 +88,7 @@ RawPreviewExtraction? extractEmbeddedRawPreview(Uint8List bytes) {
       best = candidate;
     }
 
-    final List<int> subIfdOffsets = ifd.uint32Values(_tagSubIFDs, reader);
+    final List<int> subIfdOffsets = reader.uint32Values(_tagSubIFDs, ifd);
     for (final int subIfdOffset in subIfdOffsets) {
       if (_TiffReader.isValidOffset(subIfdOffset, bytes.length)) {
         pendingIfdOffsets.add(subIfdOffset);
@@ -122,13 +122,15 @@ class _Candidate {
 
 _Candidate? _candidateFromIfd(_TiffReader reader, _Ifd ifd) {
   final Uint8List bytes = reader.bytes;
-  final int fileSize = bytes.length;
 
   // 1. Classic preview: JPEGInterchangeFormat / JPEGInterchangeFormatLength.
-  final int? previewStart = ifd.uint32Value(_tagJpegInterchangeFormat, reader);
-  final int? previewLength = ifd.uint32Value(
+  final int? previewStart = reader.uint32Value(
+    _tagJpegInterchangeFormat,
+    ifd,
+  );
+  final int? previewLength = reader.uint32Value(
     _tagJpegInterchangeFormatLength,
-    reader,
+    ifd,
   );
   if (previewStart != null && previewLength != null && previewLength > 0) {
     final Uint8List? jpeg = _readJpegBlob(bytes, previewStart, previewLength);
@@ -136,14 +138,14 @@ _Candidate? _candidateFromIfd(_TiffReader reader, _Ifd ifd) {
       return _Candidate(
         jpeg,
         "preview-image",
-        ifd.uint32Value(_tagImageWidth, reader) ?? 0,
-        ifd.uint32Value(_tagImageLength, reader) ?? 0,
+        reader.uint32Value(_tagImageWidth, ifd) ?? 0,
+        reader.uint32Value(_tagImageLength, ifd) ?? 0,
       );
     }
   }
 
   // 2. JPEG-compressed strips/tiles (DNG SubIFDs, old-style JPEG main IFD).
-  final int? compression = ifd.uint16Value(_tagCompression, reader);
+  final int? compression = reader.uint16Value(_tagCompression, ifd);
   if (compression != _compressionNewJpeg &&
       compression != _compressionOldJpeg) {
     return null;
@@ -153,8 +155,8 @@ _Candidate? _candidateFromIfd(_TiffReader reader, _Ifd ifd) {
   return _Candidate(
     jpeg,
     "jpeg-compressed-ifd",
-    ifd.uint32Value(_tagImageWidth, reader) ?? 0,
-    ifd.uint32Value(_tagImageLength, reader) ?? 0,
+    reader.uint32Value(_tagImageWidth, ifd) ?? 0,
+    reader.uint32Value(_tagImageLength, ifd) ?? 0,
   );
 }
 

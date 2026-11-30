@@ -29,7 +29,6 @@ import "package:toadgallery/ui/viewer/people/person_clusters_page.dart";
 import "package:toadgallery/ui/viewer/people/person_face_widget.dart";
 import "package:toadgallery/utils/contact_string_util.dart";
 import "package:toadgallery/utils/dialog_util.dart";
-import "package:toadgallery/utils/pending_translation.dart";
 import "package:toadgallery/utils/person_contact_linking_util.dart";
 
 enum _DuplicateNameAction { merge, createAnyway, cancel }
@@ -626,6 +625,9 @@ class _SaveOrEditPersonState extends State<SaveOrEditPerson> {
       // exact same name as an existing one offers a one-tap merge instead.
       final PersonEntity? duplicate = _findExactNameMatch(trimmedName);
       if (duplicate != null) {
+        if (!context.mounted) {
+          return null;
+        }
         final _DuplicateNameAction action = await _showDuplicateNameSheet(
           context,
           duplicate: duplicate,

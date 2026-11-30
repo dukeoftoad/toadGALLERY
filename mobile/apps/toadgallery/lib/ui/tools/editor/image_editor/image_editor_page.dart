@@ -40,7 +40,6 @@ import "package:toadgallery/ui/viewer/file/detail_page.dart";
 import "package:toadgallery/utils/dialog_util.dart";
 import "package:toadgallery/utils/image_util.dart";
 import "package:toadgallery/utils/lossless_edits.dart";
-import "package:toadgallery/utils/pending_translation.dart";
 
 class ImageEditorPage extends StatefulWidget {
   final ente.EnteFile originalFile;

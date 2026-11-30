@@ -1,8 +1,5 @@
-import "package:logging/logging.dart";
 import "package:toadgallery/models/file/file.dart";
 import "package:toadgallery/utils/image_util.dart";
-
-final _logger = Logger("RawJpegPairingService");
 
 /// Pure representation of a file for pair matching, so the grouping logic can
 /// be unit-tested without constructing full EnteFile objects.

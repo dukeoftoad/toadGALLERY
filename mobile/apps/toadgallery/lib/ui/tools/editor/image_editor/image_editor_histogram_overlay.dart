@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import "package:ente_strings/ente_strings.dart";
 import 'package:flutter/material.dart';
 import "package:toadgallery/ui/components/image_histogram_widget.dart";
-import "package:toadgallery/utils/pending_translation.dart";
 
 /// Scope that lets the editor bars (tune / filter) ask the histogram overlay
 /// to recompute after an adjustment changes the image.

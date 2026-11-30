@@ -10,7 +10,6 @@ import "package:toadgallery/ui/components/image_histogram_widget.dart";
 import 'package:toadgallery/ui/components/info_item_widget.dart';
 import 'package:toadgallery/ui/viewer/file/detail_page.dart';
 import "package:toadgallery/utils/image_util.dart";
-import "package:toadgallery/utils/pending_translation.dart";
 
 /// Menu-style card showing an RGB histogram of the photo, computed from the
 /// origin image (or the embedded RAW preview for camera RAW files).

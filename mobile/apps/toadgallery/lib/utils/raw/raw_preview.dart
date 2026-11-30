@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:collection";
 import "dart:io";
 import "dart:typed_data";
@@ -49,7 +50,9 @@ Future<Uint8List?> getRawPreviewForEnteFile(EnteFile file) async {
   try {
     return await future;
   } finally {
-    _inFlightExtractions.remove(cacheKey);
+    // The removed entry is the future awaited above; discarding it is
+    // intentional, so wrap it to satisfy unawaited_futures.
+    unawaited(_inFlightExtractions.remove(cacheKey));
   }
 }
 
@@ -84,7 +87,7 @@ Future<Uint8List?> _extractAndCache(EnteFile file, String cacheKey) async {
     _putInMemoryCache(cacheKey, preview);
     final File? cacheFile = _diskCacheFile(cacheKey);
     if (cacheFile != null) {
-      unawaitedWrite(cacheFile, preview);
+      unawaited(unawaitedWrite(cacheFile, preview));
     }
     _logger.info(
       "Extracted ${preview.length}B RAW preview (${extraction.source}) for ${file.displayName}",
@@ -110,7 +113,7 @@ void _putInMemoryCache(String key, Uint8List data) {
 Future<Uint8List?> loadHistogramSourceBytes(EnteFile file) async {
   try {
     if (isRawImageFileName(file.displayName)) {
-      return getRawPreviewForEnteFile(file);
+      return await getRawPreviewForEnteFile(file);
     }
     final File? originFile = await getFile(file, isOrigin: true);
     if (originFile == null || !await originFile.exists()) {
@@ -125,7 +128,7 @@ Future<Uint8List?> loadHistogramSourceBytes(EnteFile file) async {
     } finally {
       // getFile materializes temporary files on iOS for remote downloads.
       if (!file.isRemoteOnlyFile && Platform.isIOS) {
-        await originFile.delete().ignore();
+        originFile.delete().ignore();
       }
     }
   } catch (e, s) {

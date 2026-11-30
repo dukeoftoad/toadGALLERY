@@ -2,7 +2,6 @@ import "package:ente_strings/ente_strings.dart";
 import "package:flutter/material.dart";
 import 'package:toadgallery/models/file/file.dart';
 import "package:toadgallery/utils/image_util.dart";
-import "package:toadgallery/utils/pending_translation.dart";
 
 /// A compact RAW | JPG toggle shown in the photo viewer when the currently
 /// open file belongs to a RAW+JPEG capture pair. Tapping it swaps between the

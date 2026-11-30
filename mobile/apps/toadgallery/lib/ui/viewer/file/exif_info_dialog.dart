@@ -9,7 +9,6 @@ import 'package:toadgallery/module/metadata/exif.dart';
 import "package:toadgallery/theme/ente_theme.dart";
 import "package:toadgallery/ui/components/image_histogram_widget.dart";
 import "package:toadgallery/utils/image_util.dart";
-import "package:toadgallery/utils/pending_translation.dart";
 import "package:toadgallery/utils/raw/raw_preview.dart";
 
 /// Structured EXIF inspector: histogram preview, decoded capture settings

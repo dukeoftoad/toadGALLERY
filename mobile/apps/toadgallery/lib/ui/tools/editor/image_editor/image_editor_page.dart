@@ -30,6 +30,7 @@ import "package:toadgallery/ui/tools/editor/image_editor/image_editor_app_bar.da
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_constants.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_crop_rotate.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_filter_bar.dart";
+import "package:toadgallery/ui/tools/editor/image_editor/image_editor_histogram_overlay.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_layer_selection.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_main_bottom_bar.dart";
 import "package:toadgallery/ui/tools/editor/image_editor/image_editor_paint_bar.dart";
@@ -39,6 +40,7 @@ import "package:toadgallery/ui/viewer/file/detail_page.dart";
 import "package:toadgallery/utils/dialog_util.dart";
 import "package:toadgallery/utils/image_util.dart";
 import "package:toadgallery/utils/lossless_edits.dart";
+import "package:toadgallery/utils/pending_translation.dart";
 
 class ImageEditorPage extends StatefulWidget {
   final ente.EnteFile originalFile;
@@ -59,12 +61,14 @@ class ImageEditorPage extends StatefulWidget {
 class _ImageEditorPageState extends State<ImageEditorPage> {
   final _mainEditorBarKey = GlobalKey<ImageEditorMainBottomBarState>();
   final editorKey = GlobalKey<ProImageEditorState>();
+  final _histogramOverlayKey = GlobalKey<EditorHistogramOverlayState>();
   final _imageReady = Completer<void>();
   late final _layerDoubleTap = ImageEditorLayerDoubleTap(
     () => editorKey.currentState,
   );
   final _layerScaleRotate = ImageEditorLayerScaleRotate();
   SubEditor? _activeSubEditor;
+  bool _showHistogram = false;
   final _logger = Logger("ImageEditor");
 
   Future<Uint8List> compressImage(Uint8List bytes) async {
@@ -268,12 +272,17 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
         extendBodyBehindAppBar: true,
         resizeToAvoidBottomInset: false,
         backgroundColor: colors.backgroundBase,
-        body: Listener(
-          onPointerDown: _layerDoubleTap.onPointerDown,
-          onPointerMove: _layerDoubleTap.onPointerMove,
-          onPointerUp: _layerDoubleTap.onPointerUp,
-          onPointerCancel: _layerDoubleTap.onPointerCancel,
-          child: ProImageEditor.memory(
+        body: EditorHistogramScope(
+          requestRefresh: () => _histogramOverlayKey.currentState?.refresh(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Listener(
+                onPointerDown: _layerDoubleTap.onPointerDown,
+                onPointerMove: _layerDoubleTap.onPointerMove,
+                onPointerUp: _layerDoubleTap.onPointerUp,
+                onPointerCancel: _layerDoubleTap.onPointerCancel,
+                child: ProImageEditor.memory(
             key: editorKey,
             widget.imageBytes,
             callbacks: ProImageEditorCallbacks(
@@ -527,6 +536,7 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
                           onSelectFilter: () {
                             onSelectFilter.call();
                             editorKey.currentState?.setState(() {});
+                            _histogramOverlayKey.currentState?.refresh();
                           },
                           editorImage: editorImage,
                           filterKey: filterKey,
@@ -602,6 +612,57 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
                   return const SizedBox.shrink();
                 },
               ),
+            ),
+          ),
+        ),
+              if (_showHistogram)
+                Positioned(
+                  top: 108,
+                  right: 12,
+                  child: EditorHistogramOverlay(
+                    key: _histogramOverlayKey,
+                    sourceBytes: widget.imageBytes,
+                    captureCurrentImage: () async =>
+                        editorKey.currentState?.captureEditorImage(),
+                  ),
+                ),
+              Positioned(
+                top: 108,
+                left: 12,
+                child: _buildHistogramToggle(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHistogramToggle(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: Tooltip(
+        message: pendingTranslation("Histogram"),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => setState(() => _showHistogram = !_showHistogram),
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.45),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(
+                  alpha: _showHistogram ? 0.9 : 0.2,
+                ),
+                width: 1.5,
+              ),
+            ),
+            child: const Icon(
+              Icons.bar_chart,
+              color: Colors.white,
+              size: 20,
             ),
           ),
         ),
